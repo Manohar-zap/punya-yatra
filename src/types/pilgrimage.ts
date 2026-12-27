@@ -1,5 +1,48 @@
 export type SubGroupTag = "Adi" | "Maha" | "51 Shakti";
 
+export type EntityType =
+  | "temple"
+  | "matha"
+  | "gurudwara"
+  | "stupa"
+  | "monastery"
+  | "tirtha"
+  | "lake"
+  | "mountain"
+  | "river"
+  | "city"
+  | "route_waypoint";
+
+export type CoordinateConfidence =
+  | "verified_entrance"
+  | "verified_complex"
+  | "approximate"
+  | "community_reported";
+
+export type EditorialStatus =
+  | "draft"
+  | "community_submitted"
+  | "reviewed"
+  | "verified"
+  | "disputed"
+  | "deprecated";
+
+export type TrustLabelId =
+  | "official_source_linked"
+  | "editorially_reviewed"
+  | "community_reported"
+  | "approximate_location"
+  | "disputed_variant"
+  | "temporarily_unconfirmed";
+
+export interface SourceReference {
+  title: string;
+  publisher?: string;
+  url?: string;
+  accessedAt?: string;
+  claimSupported?: string;
+}
+
 export type DeityCategory =
   | "shiva"
   | "shakti"
@@ -26,6 +69,13 @@ export interface SacredSite {
   notes?: string;
   subTags?: SubGroupTag[];
   mapsUrl: string;
+  // Optional Blueprint canonical / provenance metadata (non-breaking)
+  canonicalName?: string;
+  alternateNames?: string[];
+  entityType?: EntityType;
+  coordinateConfidence?: CoordinateConfidence;
+  editorialStatus?: EditorialStatus;
+  sources?: SourceReference[];
 }
 
 export interface PilgrimageGroup {
@@ -42,6 +92,10 @@ export interface PilgrimageGroup {
   accentSecondary: string;
   deities: DeityCategory[]; // deities represented in this group
   sites: SacredSite[];
+  // Optional Blueprint provenance / completeness metadata (non-breaking)
+  expectedTraditionalCount?: number;
+  completenessStatus?: "complete" | "variant" | "curated" | "in_audit";
+  sources?: SourceReference[];
 }
 
 export interface VisitRecord {

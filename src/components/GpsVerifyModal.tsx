@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import type { SacredSite } from "@/types/pilgrimage";
 import { formatDistance, haversineKm } from "@/lib/geo";
+import { GPS_INTEGRITY_NOTE } from "@/lib/trust";
 
 const DIRECT_RADIUS_KM = 3;
 const MAX_RADIUS_KM = 10;
@@ -239,8 +240,11 @@ export function GpsVerifyModal({
               </p>
               <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 border border-amber-400/35 px-3 py-1 text-[11px] font-semibold text-amber-200">
                 <ShieldCheck className="w-3.5 h-3.5" />
-                Fake check-in protection active
+                Live device-location check required
               </div>
+              <p className="text-[10px] leading-relaxed text-white/60">
+                {GPS_INTEGRITY_NOTE}
+              </p>
             </div>
           )}
 

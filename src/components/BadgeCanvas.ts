@@ -1,8 +1,9 @@
 import type { PilgrimageGroup } from "@/types/pilgrimage";
 import { getTheme, type ThemeId } from "@/lib/themes";
+import { resolveSealTier, type SealTier } from "@/lib/trust";
 
 export type BadgeFormat = "story" | "square";
-export type BadgeTier = "gold" | "silver" | "mixed";
+export type BadgeTier = SealTier;
 
 function loadImage(src: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
@@ -161,14 +162,7 @@ export async function renderBadgeCanvas(
   } = params;
   const activeTheme = getTheme(themeId);
   const resolvedTier: BadgeTier =
-    tier ??
-    (verifiedCount > 0 && completedCount > verifiedCount
-      ? "mixed"
-      : verifiedCount > 0
-      ? "gold"
-      : completedCount > 0
-      ? "silver"
-      : "gold");
+    tier ?? resolveSealTier(completedCount, verifiedCount);
   const isSilver = resolvedTier === "silver";
   const isMixed = resolvedTier === "mixed";
   const displayCount = resolvedTier === "gold" ? verifiedCount : completedCount;

@@ -27,14 +27,13 @@ Every single circuit (`44 / 44`) features unique, full-bleed `16:9` artwork insp
 ### Location Finder & 1-Click Google Maps Lists
 - Enter any city or address (powered by a server-side, rate-limited geocoding proxy) or use live device GPS to rank temples and sacred lakes by exact Haversine distance.
 - Once confirmed, the location bar collapses into a clean pill to keep the browsing view uncluttered.
-- **38 curated, view-only Google Maps shared lists** allow devotees to open and save an entire circuit directly in Google Maps with a single tap, alongside an *All Locations* view with one-click copy and direct Google Maps links.
+- **37 curated, view-only Google Maps shared lists** across **44 circuits** (`7` older circuits currently use per-site Google Maps links & copy fallback; see [`docs/reports/baseline-audit.md`](./docs/reports/baseline-audit.md)).
 
-### Anti-Fake Live GPS Verification
-- Checking in at a shrine requests a **fresh, high-accuracy live GPS reading** (never cached coordinates).
-- Verification is enforced **server-side** using Haversine geofencing:
-  - **Direct Temple Zone:** within `3 km`
-  - **Accepted Check-In Radius:** within `10 km`
-  - Low-accuracy readings (`> 5 km`) are rejected.
+### Live Location Check-Ins & Integrity
+- Checking in at a shrine requests a **fresh, high-accuracy browser GPS reading** (never cached coordinates).
+- Distance checks run **server-side** using Haversine geofencing (`3 km` direct zone, `10 km` accepted check-in radius, `5 km` max accuracy threshold).
+- Browser GPS reflects **device-reported coordinates at check-in time** — it is **not** cryptographic proof of physical presence. Low-accuracy readings are treated as inconclusive rather than misconduct.
+- Raw check-in coordinates are discarded immediately after distance validation and are never stored or logged.
 - If live GPS fails or you are outside the `10 km` radius, an optional **Log Past Visit (Silver Seal)** flow appears so pilgrims can honestly record earlier visits with their real date (`2000-01-01` to today).
 
 ### 3-Tier Circular Achievement Seals & Social Sharing
@@ -83,7 +82,12 @@ A privacy-preserving leaderboard ranks active pilgrims by **Gold (live GPS-verif
 - **Hardened HTTP Headers:** HSTS (`preload`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera/mic disabled, geolocation scoped to `self`), `Cross-Origin-Opener-Policy`, `X-Permitted-Cross-Domain-Policies: none`, and Content Security Policy (`frame-ancestors 'none'`, `base-uri 'self'`, `object-src 'none'`).
 - **Source Protection:** `poweredByHeader: false` and `productionBrowserSourceMaps: false` prevent exposing framework signatures or readable source maps in production.
 - **Zero PII Exposure:** Emails, Clerk user IDs, raw GPS coordinates, and private reflection notes are never exposed in public responses, the leaderboard, or browser logs.
-- **Legal Pages:** Includes dedicated `/privacy` and `/terms` pages.
+- **Legal & Governance Docs:** Includes `/privacy` and `/terms` pages plus internal blueprint documentation:
+  - [`docs/reports/baseline-audit.md`](./docs/reports/baseline-audit.md) — Verified 44-circuit / 711-site / 37-Maps-list reconciliation report
+  - [`docs/architecture.md`](./docs/architecture.md) — Architecture, persistence, API contracts & risk register
+  - [`docs/editorial-policy.md`](./docs/editorial-policy.md) — Trust labels, source hierarchy & tradition-variant rules
+  - [`docs/data-policy.md`](./docs/data-policy.md) — Actual data flows, GPS retention & security test matrix
+  - [`CHANGELOG.md`](./CHANGELOG.md) — Incremental branch changelog
 
 ---
 

@@ -17,6 +17,7 @@ import {
   type BadgeFormat,
   type BadgeTier,
 } from "@/components/BadgeCanvas";
+import { resolveSealTier } from "@/lib/trust";
 import type { ThemeId } from "@/lib/themes";
 
 interface BadgeShareModalProps {
@@ -50,16 +51,8 @@ export function BadgeShareModal({
 }: BadgeShareModalProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [format, setFormat] = useState<BadgeFormat>("story");
-  const unverifiedCount = Math.max(0, completedCount - verifiedCount);
-  // Tier is automatically assigned — users cannot override it manually
-  const effectiveTier: BadgeTier =
-    verifiedCount >= 1 && unverifiedCount >= 1
-      ? "mixed"
-      : verifiedCount >= 1
-      ? "gold"
-      : completedCount >= 1
-      ? "silver"
-      : "gold";
+  // Tier is automatically assigned from visit records — never manually selectable
+  const effectiveTier: BadgeTier = resolveSealTier(completedCount, verifiedCount);
   const [copied, setCopied] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [sharing, setSharing] = useState(false);

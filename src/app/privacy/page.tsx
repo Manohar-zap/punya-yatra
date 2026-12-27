@@ -47,7 +47,7 @@ export default function PrivacyPage() {
         <section className="space-y-2 text-sm leading-relaxed" style={{ color: "var(--text-muted)" }}>
           <h2 className="text-base font-bold text-white">3. Location & GPS Data</h2>
           <p>
-            Location search queries are proxied through OpenStreetMap Nominatim strictly to resolve coordinates. When you tap <strong className="text-white">GPS</strong>, distance calculations happen inside your browser—your live GPS coordinates are never logged or stored on our servers.
+            Location search queries are proxied through OpenStreetMap Nominatim strictly to resolve coordinates. For nearby distance sorting, calculations run inside your browser. When you confirm a live shrine check-in, your device-reported coordinates and accuracy are sent over HTTPS solely to validate distance against the temple&apos;s geofence on our server—raw coordinates are <strong className="text-white">immediately discarded and never logged or stored</strong>. Only the check-in timestamp and verification status are retained. Note that browser GPS reflects device-reported location at check-in time and is not cryptographic proof of physical presence.
           </p>
         </section>
 

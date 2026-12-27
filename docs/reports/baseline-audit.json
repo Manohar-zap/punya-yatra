@@ -1,0 +1,1506 @@
+{
+  "generatedAt": "2026-12-27T04:30:05.549Z",
+  "summary": {
+    "totalCircuits": 44,
+    "majorCircuits": 7,
+    "additionalCircuits": 37,
+    "totalSiteRecords": 711,
+    "uniqueSiteIds": 711,
+    "duplicateIds": 0,
+    "invalidCoordinates": 0,
+    "missingRequiredFields": 0,
+    "missingArtworkFiles": 0,
+    "sharedMapsListsLinked": 37,
+    "sharedMapsListsUnlinked": 7,
+    "orphanMapsKeys": 0,
+    "crossCircuitOverlapClusters": 25,
+    "sameCircuitCoordClusters": 12,
+    "countriesCovered": 8,
+    "statesOrRegionsCovered": 44
+  },
+  "byCountry": {
+    "India": 689,
+    "Sri Lanka": 8,
+    "Nepal": 4,
+    "Bangladesh": 3,
+    "China": 3,
+    "Pakistan": 2,
+    "Pakistan-administered Kashmir": 1,
+    "Nepal / India": 1
+  },
+  "byDeityCategory": {
+    "shiva": 367,
+    "vishnu": 186,
+    "shakti": 70,
+    "rivers": 24,
+    "ganesha": 16,
+    "brahma": 12,
+    "navagraha": 10,
+    "hanuman": 9,
+    "murugan": 6,
+    "dattatreya": 6,
+    "ayyappa": 5
+  },
+  "duplicateIds": [],
+  "invalidCoords": [],
+  "missingFields": [],
+  "missingImages": [],
+  "orphanMapsKeys": [],
+  "unlinkedMapsCircuits": [
+    {
+      "id": "ashta-veeratta",
+      "title": "Ashta Veeratta Sthalams",
+      "loadedSites": 8
+    },
+    {
+      "id": "nava-kailayam",
+      "title": "Nava Kailayam",
+      "loadedSites": 9
+    },
+    {
+      "id": "nava-durga",
+      "title": "Nava Durga (Kashi)",
+      "loadedSites": 9
+    },
+    {
+      "id": "pancha-madhava",
+      "title": "Pancha Madhava",
+      "loadedSites": 5
+    },
+    {
+      "id": "vidarbha-ashta-vinayaka",
+      "title": "Vidarbha Ashta Vinayaka",
+      "loadedSites": 8
+    },
+    {
+      "id": "divya-desams",
+      "title": "Divya Desams (108 Canon)",
+      "loadedSites": 106
+    },
+    {
+      "id": "paadal-petra",
+      "title": "Paadal Petra Sthalams (274+ Canon)",
+      "loadedSites": 276
+    }
+  ],
+  "sameCircuitCoordDuplicates": [
+    {
+      "coord": "15.878,78.135",
+      "entries": [
+        {
+          "groupId": "shakti-peethas",
+          "id": "sp-jogulamba",
+          "name": "Jogulamba Temple"
+        },
+        {
+          "groupId": "navabrahma-temples",
+          "id": "nb-1",
+          "name": "Bala Brahma Temple"
+        },
+        {
+          "groupId": "navabrahma-temples",
+          "id": "nb-2",
+          "name": "Swarga Brahma Temple"
+        },
+        {
+          "groupId": "navabrahma-temples",
+          "id": "nb-7",
+          "name": "Vira Brahma Temple"
+        }
+      ]
+    },
+    {
+      "coord": "15.879,78.135",
+      "entries": [
+        {
+          "groupId": "navabrahma-temples",
+          "id": "nb-3",
+          "name": "Padma Brahma Temple"
+        },
+        {
+          "groupId": "navabrahma-temples",
+          "id": "nb-4",
+          "name": "Taraka Brahma Temple"
+        },
+        {
+          "groupId": "navabrahma-temples",
+          "id": "nb-9",
+          "name": "Garuda Brahma Temple"
+        }
+      ]
+    },
+    {
+      "coord": "15.879,78.136",
+      "entries": [
+        {
+          "groupId": "navabrahma-temples",
+          "id": "nb-5",
+          "name": "Arka Brahma Temple"
+        },
+        {
+          "groupId": "navabrahma-temples",
+          "id": "nb-8",
+          "name": "Vishwa Brahma Temple"
+        }
+      ]
+    },
+    {
+      "coord": "25.311,83.010",
+      "entries": [
+        {
+          "groupId": "nava-durga",
+          "id": "nd-7",
+          "name": "Kalaratri Devi"
+        },
+        {
+          "groupId": "nava-durga",
+          "id": "nd-8",
+          "name": "Mahagauri (Annapurna)"
+        }
+      ]
+    },
+    {
+      "coord": "27.350,80.483",
+      "entries": [
+        {
+          "groupId": "divya-desams",
+          "id": "ddx-97",
+          "name": "Thiru Naimisaranyam - Sri Devaraja Perumal Temple"
+        },
+        {
+          "groupId": "divya-desams",
+          "id": "ddx-102",
+          "name": "Thiruvaaipadi (Aayarpadi) - Sri Navamohana Krishna Perumal Temple"
+        }
+      ]
+    },
+    {
+      "coord": "11.017,79.467",
+      "entries": [
+        {
+          "groupId": "paadal-petra",
+          "id": "ppx-16",
+          "name": "Baluganathar (Thiruvaiyapadi)"
+        },
+        {
+          "groupId": "paadal-petra",
+          "id": "ppx-70",
+          "name": "Apatsakayeswarar (Aaduthurai)"
+        }
+      ]
+    },
+    {
+      "coord": "11.083,79.250",
+      "entries": [
+        {
+          "groupId": "paadal-petra",
+          "id": "ppx-45",
+          "name": "Aranyeswarar (Thirukkattupalli)"
+        },
+        {
+          "groupId": "paadal-petra",
+          "id": "ppx-67",
+          "name": "Agneeswarar (Thirukkattupalli)"
+        }
+      ]
+    },
+    {
+      "coord": "10.776,79.633",
+      "entries": [
+        {
+          "groupId": "paadal-petra",
+          "id": "ppx-108",
+          "name": "Agileswarar (Thiruvarur Araneri)"
+        },
+        {
+          "groupId": "paadal-petra",
+          "id": "ppx-130",
+          "name": "Thyagarajar (Thiruvarur)"
+        }
+      ]
+    },
+    {
+      "coord": "10.617,79.517",
+      "entries": [
+        {
+          "groupId": "paadal-petra",
+          "id": "ppx-121",
+          "name": "Sakalabhuvaneswarar (Thirumiyachur Ilankovil)"
+        },
+        {
+          "groupId": "paadal-petra",
+          "id": "ppx-149",
+          "name": "Meghanathar (Thirumiyachur)"
+        }
+      ]
+    },
+    {
+      "coord": "10.783,79.650",
+      "entries": [
+        {
+          "groupId": "paadal-petra",
+          "id": "ppx-153",
+          "name": "Vardhamaneeswarar (Thiruppugalur)"
+        },
+        {
+          "groupId": "paadal-petra",
+          "id": "ppx-162",
+          "name": "Agneeswarar (Thiruppugalur)"
+        }
+      ]
+    },
+    {
+      "coord": "15.133,78.717",
+      "entries": [
+        {
+          "groupId": "nava-narasimha",
+          "id": "nnr-1",
+          "name": "Jwala Narasimha"
+        },
+        {
+          "groupId": "nava-narasimha",
+          "id": "nnr-2",
+          "name": "Ahobila Narasimha"
+        },
+        {
+          "groupId": "nava-narasimha",
+          "id": "nnr-3",
+          "name": "Malola Narasimha"
+        },
+        {
+          "groupId": "nava-narasimha",
+          "id": "nnr-4",
+          "name": "Krotha (Varaha) Narasimha"
+        },
+        {
+          "groupId": "nava-narasimha",
+          "id": "nnr-5",
+          "name": "Karanja Narasimha"
+        },
+        {
+          "groupId": "nava-narasimha",
+          "id": "nnr-6",
+          "name": "Bhargava Narasimha"
+        },
+        {
+          "groupId": "nava-narasimha",
+          "id": "nnr-7",
+          "name": "Yogananda Narasimha"
+        },
+        {
+          "groupId": "nava-narasimha",
+          "id": "nnr-8",
+          "name": "Chatravata Narasimha"
+        },
+        {
+          "groupId": "nava-narasimha",
+          "id": "nnr-9",
+          "name": "Pavana Narasimha"
+        }
+      ]
+    },
+    {
+      "coord": "25.315,83.010",
+      "entries": [
+        {
+          "groupId": "ashta-bhairava",
+          "id": "abh-2",
+          "name": "Batuk Bhairav (Kamachha)"
+        },
+        {
+          "groupId": "ashta-bhairava",
+          "id": "abh-6",
+          "name": "Krodh Bhairav (Kamachha)"
+        }
+      ]
+    }
+  ],
+  "topCrossCircuitOverlaps": [
+    {
+      "coord": "30.745,79.491",
+      "count": 5,
+      "entries": [
+        {
+          "groupId": "char-dham",
+          "id": "cd-1",
+          "name": "Badrinath Temple"
+        },
+        {
+          "groupId": "chota-char-dham",
+          "id": "ccd-4",
+          "name": "Badrinath Temple"
+        },
+        {
+          "groupId": "sapta-badri",
+          "id": "sb-1",
+          "name": "Badrinath"
+        },
+        {
+          "groupId": "swayam-vyakta-vishnu",
+          "id": "svv-7",
+          "name": "Badrinath"
+        },
+        {
+          "groupId": "divya-desams",
+          "id": "ddx-104",
+          "name": "Thiruvadhari Ashramam (Badrinath) - Sri Badri Narayana Perumal Temple"
+        }
+      ]
+    },
+    {
+      "coord": "30.735,79.067",
+      "count": 4,
+      "entries": [
+        {
+          "groupId": "jyotirlingas",
+          "id": "jyo-5",
+          "name": "Kedarnath"
+        },
+        {
+          "groupId": "chota-char-dham",
+          "id": "ccd-3",
+          "name": "Kedarnath Temple"
+        },
+        {
+          "groupId": "pancha-kedar",
+          "id": "pk-1",
+          "name": "Kedarnath"
+        },
+        {
+          "groupId": "paadal-petra",
+          "id": "ppx-275",
+          "name": "Kedareshwarar (Kedarnath)"
+        }
+      ]
+    },
+    {
+      "coord": "9.288,79.317",
+      "count": 4,
+      "entries": [
+        {
+          "groupId": "jyotirlingas",
+          "id": "jyo-11",
+          "name": "Ramanathaswamy"
+        },
+        {
+          "groupId": "char-dham",
+          "id": "cd-4",
+          "name": "Ramanathaswamy Temple"
+        },
+        {
+          "groupId": "paadal-petra",
+          "id": "ppx-205",
+          "name": "Ramanathaswamy (Rameswaram)"
+        },
+        {
+          "groupId": "ramayana-circuit",
+          "id": "ram-8",
+          "name": "Ramanathaswamy (Rameswaram)"
+        }
+      ]
+    },
+    {
+      "coord": "15.878,78.135",
+      "count": 4,
+      "entries": [
+        {
+          "groupId": "shakti-peethas",
+          "id": "sp-jogulamba",
+          "name": "Jogulamba Temple"
+        },
+        {
+          "groupId": "navabrahma-temples",
+          "id": "nb-1",
+          "name": "Bala Brahma Temple"
+        },
+        {
+          "groupId": "navabrahma-temples",
+          "id": "nb-2",
+          "name": "Swarga Brahma Temple"
+        },
+        {
+          "groupId": "navabrahma-temples",
+          "id": "nb-7",
+          "name": "Vira Brahma Temple"
+        }
+      ]
+    },
+    {
+      "coord": "19.805,85.818",
+      "count": 3,
+      "entries": [
+        {
+          "groupId": "shakti-peethas",
+          "id": "sp-bimala",
+          "name": "Bimala Temple"
+        },
+        {
+          "groupId": "char-dham",
+          "id": "cd-3",
+          "name": "Jagannath Temple"
+        },
+        {
+          "groupId": "pancha-kshetras-odisha",
+          "id": "odi-1",
+          "name": "Shankha Kshetra — Jagannath Puri"
+        }
+      ]
+    },
+    {
+      "coord": "22.238,68.968",
+      "count": 3,
+      "entries": [
+        {
+          "groupId": "char-dham",
+          "id": "cd-2",
+          "name": "Dwarkadhish Temple"
+        },
+        {
+          "groupId": "pancha-dwarka",
+          "id": "pd-1",
+          "name": "Dwarkadhish Temple"
+        },
+        {
+          "groupId": "krishna-circuit",
+          "id": "krs-8",
+          "name": "Dwarkadhish Temple (Dwarka)"
+        }
+      ]
+    },
+    {
+      "coord": "11.399,79.693",
+      "count": 3,
+      "entries": [
+        {
+          "groupId": "pancha-bhoota",
+          "id": "pb-5",
+          "name": "Nataraja Temple (Space)"
+        },
+        {
+          "groupId": "pancha-sabhai",
+          "id": "psb-1",
+          "name": "Nataraja Temple (Kanaka Sabha)"
+        },
+        {
+          "groupId": "divya-desams",
+          "id": "ddx-40",
+          "name": "Thiruchitrakootam (Chidambaram) - Sri Govindaraja Perumal Temple"
+        }
+      ]
+    },
+    {
+      "coord": "25.311,83.011",
+      "count": 2,
+      "entries": [
+        {
+          "groupId": "jyotirlingas",
+          "id": "jyo-7",
+          "name": "Kashi Vishwanath"
+        },
+        {
+          "groupId": "ashta-bhairava",
+          "id": "abh-3",
+          "name": "Asitang Bhairav (Varanasi)"
+        }
+      ]
+    },
+    {
+      "coord": "24.492,86.700",
+      "count": 2,
+      "entries": [
+        {
+          "groupId": "jyotirlingas",
+          "id": "jyo-9",
+          "name": "Vaidyanath (Baidyanath Dham)"
+        },
+        {
+          "groupId": "shakti-peethas",
+          "id": "sp-vaidyanath-sp",
+          "name": "Jaya Durga (Vaidyanath Dham)"
+        }
+      ]
+    },
+    {
+      "coord": "22.336,69.087",
+      "count": 2,
+      "entries": [
+        {
+          "groupId": "jyotirlingas",
+          "id": "jyo-10",
+          "name": "Nageshwar"
+        },
+        {
+          "groupId": "pancha-dwarka",
+          "id": "pd-4",
+          "name": "Nageshwar Jyotirlinga"
+        }
+      ]
+    },
+    {
+      "coord": "16.074,78.868",
+      "count": 2,
+      "entries": [
+        {
+          "groupId": "shakti-peethas",
+          "id": "sp-bhramaramba",
+          "name": "Bhramaramba Devi Temple"
+        },
+        {
+          "groupId": "paadal-petra",
+          "id": "ppx-272",
+          "name": "Mallikarjuna (Srisailam)"
+        }
+      ]
+    },
+    {
+      "coord": "16.794,82.064",
+      "count": 2,
+      "entries": [
+        {
+          "groupId": "shakti-peethas",
+          "id": "sp-manikyamba",
+          "name": "Manikyamba Temple"
+        },
+        {
+          "groupId": "pancharama-kshetras",
+          "id": "prm-2",
+          "name": "Draksharamam (Bhimeswara)"
+        }
+      ]
+    },
+    {
+      "coord": "8.582,81.246",
+      "count": 2,
+      "entries": [
+        {
+          "groupId": "shakti-peethas",
+          "id": "sp-indrakshi",
+          "name": "Indrakshi (Thirukoneswaram)"
+        },
+        {
+          "groupId": "pancha-ishwaram",
+          "id": "pi-1",
+          "name": "Koneswaram Temple"
+        }
+      ]
+    },
+    {
+      "coord": "30.674,81.465",
+      "count": 2,
+      "entries": [
+        {
+          "groupId": "shakti-peethas",
+          "id": "sp-manasa",
+          "name": "Manasa Shakti Peeth"
+        },
+        {
+          "groupId": "pancha-sarovar",
+          "id": "ps-1",
+          "name": "Manasarovar Lake"
+        }
+      ]
+    },
+    {
+      "coord": "27.351,80.491",
+      "count": 2,
+      "entries": [
+        {
+          "groupId": "shakti-peethas",
+          "id": "sp-naimisharanya",
+          "name": "Lalita Devi (Naimisharanya)"
+        },
+        {
+          "groupId": "swayam-vyakta-vishnu",
+          "id": "svv-8",
+          "name": "Naimisharanya"
+        }
+      ]
+    },
+    {
+      "coord": "25.318,82.974",
+      "count": 2,
+      "entries": [
+        {
+          "groupId": "sapta-puri",
+          "id": "spu-4",
+          "name": "Varanasi (Kashi)"
+        },
+        {
+          "groupId": "ashta-bhairava",
+          "id": "abh-1",
+          "name": "Kaal Bhairav Temple (Kashi)"
+        }
+      ]
+    },
+    {
+      "coord": "29.957,78.171",
+      "count": 2,
+      "entries": [
+        {
+          "groupId": "kumbh-mela",
+          "id": "km-2",
+          "name": "Haridwar (Har Ki Pauri)"
+        },
+        {
+          "groupId": "sapta-sindhu",
+          "id": "ssn-1",
+          "name": "Ganga (Har Ki Pauri, Haridwar)"
+        }
+      ]
+    },
+    {
+      "coord": "10.854,78.705",
+      "count": 2,
+      "entries": [
+        {
+          "groupId": "pancha-bhoota",
+          "id": "pb-2",
+          "name": "Jambukeswarar (Water)"
+        },
+        {
+          "groupId": "paadal-petra",
+          "id": "ppx-34",
+          "name": "Jambukeswarar (Thiruvanaikkaval)"
+        }
+      ]
+    },
+    {
+      "coord": "10.925,79.790",
+      "count": 2,
+      "entries": [
+        {
+          "groupId": "navagraha-tn",
+          "id": "ng-7",
+          "name": "Thirunallar (Saturn)"
+        },
+        {
+          "groupId": "sapta-vidanga",
+          "id": "sv-2",
+          "name": "Dharbaranyeswarar (Naga Vidangar)"
+        }
+      ]
+    },
+    {
+      "coord": "10.863,78.690",
+      "count": 2,
+      "entries": [
+        {
+          "groupId": "pancha-ranga",
+          "id": "pr-3",
+          "name": "Antya Ranga – Ranganathaswamy"
+        },
+        {
+          "groupId": "swayam-vyakta-vishnu",
+          "id": "svv-1",
+          "name": "Srirangam Ranganathaswamy"
+        }
+      ]
+    },
+    {
+      "coord": "10.877,78.703",
+      "count": 2,
+      "entries": [
+        {
+          "groupId": "divya-desams",
+          "id": "ddx-3",
+          "name": "Thirukkarambanoor - Sri Purushothaman Perumal Temple"
+        },
+        {
+          "groupId": "brahma-yatras",
+          "id": "brh-11",
+          "name": "Uttamar Kovil (Trimurti Shrine)"
+        }
+      ]
+    },
+    {
+      "coord": "12.848,79.700",
+      "count": 2,
+      "entries": [
+        {
+          "groupId": "divya-desams",
+          "id": "ddx-49",
+          "name": "Thiru Nilathingal Thundam - Sri Nilathingal Thundathan Perumal Temple"
+        },
+        {
+          "groupId": "paadal-petra",
+          "id": "ppx-237",
+          "name": "Ekambareswarar (Kanchipuram)"
+        }
+      ]
+    },
+    {
+      "coord": "27.505,77.670",
+      "count": 2,
+      "entries": [
+        {
+          "groupId": "divya-desams",
+          "id": "ddx-101",
+          "name": "Thiru Vadamathura (Govardhanesan) - Sri Govardhana Nesa Perumal Temple"
+        },
+        {
+          "groupId": "krishna-circuit",
+          "id": "krs-1",
+          "name": "Krishna Janmabhoomi (Mathura)"
+        }
+      ]
+    },
+    {
+      "coord": "15.352,76.471",
+      "count": 2,
+      "entries": [
+        {
+          "groupId": "ramayana-circuit",
+          "id": "ram-7",
+          "name": "Kishkindha / Anjanadri (Hampi)"
+        },
+        {
+          "groupId": "hanuman-shrines",
+          "id": "han-5",
+          "name": "Anjanadri Hill (Hampi)"
+        }
+      ]
+    },
+    {
+      "coord": "29.960,76.830",
+      "count": 2,
+      "entries": [
+        {
+          "groupId": "krishna-circuit",
+          "id": "krs-7",
+          "name": "Brahma Sarovar (Kurukshetra)"
+        },
+        {
+          "groupId": "brahma-yatras",
+          "id": "brh-7",
+          "name": "Brahma Sarovar (Kurukshetra)"
+        }
+      ]
+    }
+  ],
+  "circuits": [
+    {
+      "id": "jyotirlingas",
+      "title": "12 Jyotirlingas",
+      "tier": "major",
+      "deities": [
+        "shiva"
+      ],
+      "loadedSites": 12,
+      "traditionalNote": "12 traditional",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/EHuvYNCHvgQt1UKA9"
+    },
+    {
+      "id": "shakti-peethas",
+      "title": "Shakti Peethas",
+      "tier": "major",
+      "deities": [
+        "shakti"
+      ],
+      "loadedSites": 55,
+      "traditionalNote": "4 Adi / 18 Maha / 51–52 Shakti (consolidated)",
+      "countries": [
+        "Bangladesh",
+        "China",
+        "India",
+        "Nepal",
+        "Nepal / India",
+        "Pakistan",
+        "Pakistan-administered Kashmir",
+        "Sri Lanka"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/a8oRAqv5P5weeuVk8"
+    },
+    {
+      "id": "char-dham",
+      "title": "Char Dham",
+      "tier": "major",
+      "deities": [
+        "vishnu",
+        "shiva"
+      ],
+      "loadedSites": 4,
+      "traditionalNote": "4 traditional",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/scRAcKCuiqEhFypBA"
+    },
+    {
+      "id": "chota-char-dham",
+      "title": "Chota Char Dham",
+      "tier": "major",
+      "deities": [
+        "shiva",
+        "vishnu",
+        "rivers"
+      ],
+      "loadedSites": 4,
+      "traditionalNote": "4 traditional",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/4sNjSn5VzxzfTpkx7"
+    },
+    {
+      "id": "sapta-puri",
+      "title": "Sapta Puri",
+      "tier": "major",
+      "deities": [
+        "vishnu",
+        "shiva",
+        "shakti",
+        "rivers"
+      ],
+      "loadedSites": 7,
+      "traditionalNote": "7 traditional",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/K6rrCTcGAFGjHK3y9"
+    },
+    {
+      "id": "kumbh-mela",
+      "title": "Kumbh Mela Cities",
+      "tier": "major",
+      "deities": [
+        "rivers"
+      ],
+      "loadedSites": 4,
+      "traditionalNote": "4 traditional",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/FqmbsC6o9rrMb2PM7"
+    },
+    {
+      "id": "pancha-sarovar",
+      "title": "Pancha Sarovar",
+      "tier": "major",
+      "deities": [
+        "rivers"
+      ],
+      "loadedSites": 5,
+      "traditionalNote": "5 traditional",
+      "countries": [
+        "China",
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/oDkqHmtA9nfPvqVX7"
+    },
+    {
+      "id": "ashta-vinayaka",
+      "title": "Ashta Vinayaka",
+      "tier": "circuit",
+      "deities": [
+        "ganesha"
+      ],
+      "loadedSites": 8,
+      "traditionalNote": "8 traditional",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/ExCJt5Yv2thBcQ4G8"
+    },
+    {
+      "id": "arupadai-veedu",
+      "title": "Arupadai Veedu",
+      "tier": "circuit",
+      "deities": [
+        "murugan"
+      ],
+      "loadedSites": 6,
+      "traditionalNote": "6 traditional",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/eHT98YTvdfUiXyCcA"
+    },
+    {
+      "id": "pancha-bhoota",
+      "title": "Pancha Bhoota Sthalams",
+      "tier": "circuit",
+      "deities": [
+        "shiva"
+      ],
+      "loadedSites": 5,
+      "traditionalNote": "5 traditional",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/6XQRyn7VhPFf7Srv6"
+    },
+    {
+      "id": "pancha-kedar",
+      "title": "Pancha Kedar",
+      "tier": "circuit",
+      "deities": [
+        "shiva"
+      ],
+      "loadedSites": 5,
+      "traditionalNote": "5 traditional",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/q58LPDmsZEddu7Tk8"
+    },
+    {
+      "id": "pancha-prayag",
+      "title": "Pancha Prayag",
+      "tier": "circuit",
+      "deities": [
+        "rivers"
+      ],
+      "loadedSites": 5,
+      "traditionalNote": "5 traditional",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/wsyq5EPhtEgmhQq16"
+    },
+    {
+      "id": "navagraha-tn",
+      "title": "Navagraha Temples (TN)",
+      "tier": "circuit",
+      "deities": [
+        "navagraha"
+      ],
+      "loadedSites": 9,
+      "traditionalNote": "9 traditional",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/zqWqFkd1xbR7GyFJ7"
+    },
+    {
+      "id": "nalambalam",
+      "title": "Nalambalam",
+      "tier": "circuit",
+      "deities": [
+        "vishnu"
+      ],
+      "loadedSites": 4,
+      "traditionalNote": "Curated / regional count",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/KMdLgGWoyi8Uh8eYA"
+    },
+    {
+      "id": "chausath-yogini",
+      "title": "Chausath Yogini Temples",
+      "tier": "circuit",
+      "deities": [
+        "shakti"
+      ],
+      "loadedSites": 4,
+      "traditionalNote": "64 Yoginis (iconography; surviving temple sets vary)",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/7GUc1iAuqqjoqsuS7"
+    },
+    {
+      "id": "nava-tirupati",
+      "title": "Nava Tirupati",
+      "tier": "circuit",
+      "deities": [
+        "vishnu"
+      ],
+      "loadedSites": 9,
+      "traditionalNote": "Curated / regional count",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/Sbwwo2ULDAqxgbeS6"
+    },
+    {
+      "id": "navabrahma-temples",
+      "title": "Navabrahma Temples",
+      "tier": "circuit",
+      "deities": [
+        "shiva"
+      ],
+      "loadedSites": 9,
+      "traditionalNote": "Curated / regional count",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/xyfgYCQ626LKqkCW8"
+    },
+    {
+      "id": "pancha-dwarka",
+      "title": "Pancha Dwarka",
+      "tier": "circuit",
+      "deities": [
+        "vishnu"
+      ],
+      "loadedSites": 5,
+      "traditionalNote": "Curated / regional count",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/wgyQR4xSrK88M2ga8"
+    },
+    {
+      "id": "pancha-ishwaram",
+      "title": "Pancha Ishwaram (Sri Lanka)",
+      "tier": "circuit",
+      "deities": [
+        "shiva"
+      ],
+      "loadedSites": 5,
+      "traditionalNote": "Curated / regional count",
+      "countries": [
+        "Sri Lanka"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/RrgJRssDauKgMbrH9"
+    },
+    {
+      "id": "pancha-kailash",
+      "title": "Pancha Kailash",
+      "tier": "circuit",
+      "deities": [
+        "shiva"
+      ],
+      "loadedSites": 5,
+      "traditionalNote": "Curated / regional count",
+      "countries": [
+        "China",
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/bYP4TvH8qccsoxsR8"
+    },
+    {
+      "id": "pancha-narasimha",
+      "title": "Pancha Narasimha Kshetras",
+      "tier": "circuit",
+      "deities": [
+        "vishnu"
+      ],
+      "loadedSites": 5,
+      "traditionalNote": "Curated / regional count",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/v646QGvrLw2ZkpaE7"
+    },
+    {
+      "id": "pancha-ranga",
+      "title": "Pancha Ranga Kshetras",
+      "tier": "circuit",
+      "deities": [
+        "vishnu"
+      ],
+      "loadedSites": 5,
+      "traditionalNote": "Curated / regional count",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/KJTa4ncbLYr1JgiH7"
+    },
+    {
+      "id": "pancha-sabhai",
+      "title": "Pancha Sabhai",
+      "tier": "circuit",
+      "deities": [
+        "shiva"
+      ],
+      "loadedSites": 5,
+      "traditionalNote": "Curated / regional count",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/mjdpt2HmXSwPijLr8"
+    },
+    {
+      "id": "pancharama-kshetras",
+      "title": "Pancharama Kshetras",
+      "tier": "circuit",
+      "deities": [
+        "shiva"
+      ],
+      "loadedSites": 5,
+      "traditionalNote": "Curated / regional count",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/hYfTbYTm9UTnqyCKA"
+    },
+    {
+      "id": "sapta-badri",
+      "title": "Sapta Badri",
+      "tier": "circuit",
+      "deities": [
+        "vishnu"
+      ],
+      "loadedSites": 7,
+      "traditionalNote": "Curated / regional count",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/jkXVHWoeVnkXihfa9"
+    },
+    {
+      "id": "sapta-vidanga",
+      "title": "Sapta Vidanga Sthalams",
+      "tier": "circuit",
+      "deities": [
+        "shiva"
+      ],
+      "loadedSites": 7,
+      "traditionalNote": "Curated / regional count",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/PkoPiuyqtFb4yRz1A"
+    },
+    {
+      "id": "swayam-vyakta-vishnu",
+      "title": "Swayam Vyakta Vishnu Kshetras",
+      "tier": "circuit",
+      "deities": [
+        "vishnu"
+      ],
+      "loadedSites": 8,
+      "traditionalNote": "Curated / regional count",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/U3k8ueaYgLuewskP8"
+    },
+    {
+      "id": "ashta-veeratta",
+      "title": "Ashta Veeratta Sthalams",
+      "tier": "circuit",
+      "deities": [
+        "shiva"
+      ],
+      "loadedSites": 8,
+      "traditionalNote": "Curated / regional count",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "not_linked",
+      "mapsListUrl": null
+    },
+    {
+      "id": "nava-kailayam",
+      "title": "Nava Kailayam",
+      "tier": "circuit",
+      "deities": [
+        "shiva"
+      ],
+      "loadedSites": 9,
+      "traditionalNote": "Curated / regional count",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "not_linked",
+      "mapsListUrl": null
+    },
+    {
+      "id": "nava-durga",
+      "title": "Nava Durga (Kashi)",
+      "tier": "circuit",
+      "deities": [
+        "shakti"
+      ],
+      "loadedSites": 9,
+      "traditionalNote": "Curated / regional count",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "not_linked",
+      "mapsListUrl": null
+    },
+    {
+      "id": "pancha-madhava",
+      "title": "Pancha Madhava",
+      "tier": "circuit",
+      "deities": [
+        "vishnu"
+      ],
+      "loadedSites": 5,
+      "traditionalNote": "Curated / regional count",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "not_linked",
+      "mapsListUrl": null
+    },
+    {
+      "id": "vidarbha-ashta-vinayaka",
+      "title": "Vidarbha Ashta Vinayaka",
+      "tier": "circuit",
+      "deities": [
+        "ganesha"
+      ],
+      "loadedSites": 8,
+      "traditionalNote": "Curated / regional count",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "not_linked",
+      "mapsListUrl": null
+    },
+    {
+      "id": "divya-desams",
+      "title": "Divya Desams (108 Canon)",
+      "tier": "circuit",
+      "deities": [
+        "vishnu"
+      ],
+      "loadedSites": 106,
+      "traditionalNote": "108 traditional (incl. 2 celestial realms)",
+      "countries": [
+        "India",
+        "Nepal"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "not_linked",
+      "mapsListUrl": null
+    },
+    {
+      "id": "paadal-petra",
+      "title": "Paadal Petra Sthalams (274+ Canon)",
+      "tier": "circuit",
+      "deities": [
+        "shiva"
+      ],
+      "loadedSites": 276,
+      "traditionalNote": "274–276 traditional (canon varies by edition)",
+      "countries": [
+        "India",
+        "Sri Lanka"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "not_linked",
+      "mapsListUrl": null
+    },
+    {
+      "id": "ramayana-circuit",
+      "title": "Ramayana Maha Circuit",
+      "tier": "circuit",
+      "deities": [
+        "vishnu"
+      ],
+      "loadedSites": 9,
+      "traditionalNote": "Curated / regional count",
+      "countries": [
+        "India",
+        "Nepal"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/pwzKYBhGuGdxD7u77"
+    },
+    {
+      "id": "krishna-circuit",
+      "title": "Sri Krishna Maha Circuit",
+      "tier": "circuit",
+      "deities": [
+        "vishnu"
+      ],
+      "loadedSites": 8,
+      "traditionalNote": "Curated / regional count",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/2qyiGt1rQExKPxoJ9"
+    },
+    {
+      "id": "hanuman-shrines",
+      "title": "Major Hanuman Shrines",
+      "tier": "circuit",
+      "deities": [
+        "hanuman"
+      ],
+      "loadedSites": 9,
+      "traditionalNote": "Curated / regional count",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/K4SMKEPHZdrZb8s18"
+    },
+    {
+      "id": "nava-narasimha",
+      "title": "Nava Narasimha (Ahobilam)",
+      "tier": "circuit",
+      "deities": [
+        "vishnu"
+      ],
+      "loadedSites": 9,
+      "traditionalNote": "Curated / regional count",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/R7YbiWtLFhXsHVn8A"
+    },
+    {
+      "id": "pancha-ayyappa",
+      "title": "Pancha Ayyappa / Sastha",
+      "tier": "circuit",
+      "deities": [
+        "ayyappa"
+      ],
+      "loadedSites": 5,
+      "traditionalNote": "Curated / regional count",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/XEtkCB3qDd75LmoD7"
+    },
+    {
+      "id": "datta-peethas",
+      "title": "Dattatreya Peethas",
+      "tier": "circuit",
+      "deities": [
+        "dattatreya"
+      ],
+      "loadedSites": 6,
+      "traditionalNote": "Curated / regional count",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/kJbdpWi3S4uDxjwg9"
+    },
+    {
+      "id": "ashta-bhairava",
+      "title": "Ashta Bhairava of Kashi",
+      "tier": "circuit",
+      "deities": [
+        "shiva"
+      ],
+      "loadedSites": 8,
+      "traditionalNote": "Curated / regional count",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/Ry7hiyiLVnNxLui39"
+    },
+    {
+      "id": "sapta-sindhu",
+      "title": "Sapta Sindhu (7 Sacred Rivers)",
+      "tier": "circuit",
+      "deities": [
+        "rivers"
+      ],
+      "loadedSites": 7,
+      "traditionalNote": "Curated / regional count",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/UKByw8RnkWUyn9wr8"
+    },
+    {
+      "id": "pancha-kshetras-odisha",
+      "title": "Pancha Kshetras of Odisha",
+      "tier": "circuit",
+      "deities": [
+        "vishnu",
+        "shiva",
+        "shakti"
+      ],
+      "loadedSites": 5,
+      "traditionalNote": "Curated / regional count",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/F6CMJX4a8qsBUKBQA"
+    },
+    {
+      "id": "brahma-yatras",
+      "title": "Sacred Brahma Yatras",
+      "tier": "circuit",
+      "deities": [
+        "brahma"
+      ],
+      "loadedSites": 12,
+      "traditionalNote": "Curated / regional count",
+      "countries": [
+        "India"
+      ],
+      "hasImage": true,
+      "mapsListStatus": "linked",
+      "mapsListUrl": "https://maps.app.goo.gl/Z3xX7gwamE9BU7KAA"
+    }
+  ]
+}

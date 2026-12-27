@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { DEITY_FILTERS } from "@/data/pilgrimages";
 import { SHARED_MAPS_LIST_URLS } from "@/data/sharedMapsLists";
+import { CIRCUIT_SCOPE_NOTES } from "@/lib/trust";
 import type {
   DeityCategory,
   PilgrimageGroup,
@@ -221,6 +222,11 @@ export function GroupDetailModal({
                 <p className="hidden sm:block text-xs sm:text-sm mt-1 max-w-xl text-white/90">
                   {group.description}
                 </p>
+                {CIRCUIT_SCOPE_NOTES[group.id] && (
+                  <p className="hidden sm:block text-[11px] mt-1 max-w-xl text-amber-200/90">
+                    Tradition note: {CIRCUIT_SCOPE_NOTES[group.id].expectedNote}
+                  </p>
+                )}
               </div>
             </div>
 
