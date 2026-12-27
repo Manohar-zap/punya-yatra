@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth, clerkClient } from "@clerk/nextjs/server";
+import { auth } from "@clerk/nextjs/server";
 import {
   buildRateLimitKey,
   checkDistributedRateLimit,
@@ -7,16 +7,11 @@ import {
 } from "@/lib/rateLimit";
 import {
   applyProgressVisitUpdates,
-  MAX_METADATA_BYTES,
   stripControlChars,
 } from "@/lib/checkinValidation";
 import { withUserLock } from "@/lib/userLock";
-import {
-  buildStoredPayload,
-  expandStoredVisits,
-  VALID_SITE_IDS,
-  type StoredYatraV2,
-} from "@/lib/compactProgress";
+import { VALID_SITE_IDS } from "@/lib/compactProgress";
+import { loadPilgrimData, savePilgrimData } from "@/lib/pilgrimStore";
 
 const VALID_THEMES = new Set([
   "all",
@@ -58,19 +53,17 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const client = await clerkClient();
-    const user = await client.users.getUser(userId);
-    const stored = (user.privateMetadata?.yatra ?? {}) as StoredYatraV2;
-
+    const data = await loadPilgrimData(userId);
     return NextResponse.json(
       {
-        visits: expandStoredVisits(stored),
-        pilgrimName: typeof stored.n === "string" ? stored.n : "",
+        visits: data.visits,
+        pilgrimName: data.pilgrimName,
         selectedTheme:
-          typeof stored.t === "string" && VALID_THEMES.has(stored.t)
-            ? stored.t
+          typeof data.selectedTheme === "string" && VALID_THEMES.has(data.selectedTheme)
+            ? data.selectedTheme
             : undefined,
-        hideFromLeaderboard: stored.h === 1,
+        hideFromLeaderboard: data.hideFromLeaderboard,
+        storageBackend: data.backend,
       },
       { headers: NO_STORE_HEADERS }
     );
@@ -82,10 +75,10 @@ export async function GET(req: NextRequest) {
   }
 }
 
-// PUT /api/progress updates preferences (name, theme), notes on ANY saved visit,
-// AND lets users log/edit unverified (Silver) past visits with editable dates.
-// Gold (verifiedByGps: true) check-ins MUST pass server-side location validation via POST /api/checkin
-// and their timestamp and verification status can NEVER be modified here.
+// PUT /api/progress updates preferences (name, theme, leaderboard visibility),
+// notes on ANY saved visit, and lets users log/edit unverified (Silver) past visits.
+// Gold (verifiedByGps: true) check-ins MUST pass server-side location validation via
+// POST /api/checkin and their timestamp and verification status can NEVER be modified here.
 export async function PUT(req: NextRequest) {
   const { userId } = await auth();
   if (!userId) {
@@ -130,10 +123,8 @@ export async function PUT(req: NextRequest) {
   try {
     return await withUserLock(userId, async () => {
       const body = rawBody as Record<string, unknown>;
-      const client = await clerkClient();
-      const user = await client.users.getUser(userId);
-      const stored = (user.privateMetadata?.yatra ?? {}) as StoredYatraV2;
-      let visits = expandStoredVisits(stored);
+      const existing = await loadPilgrimData(userId);
+      let visits = existing.visits;
 
       if (body.visits !== undefined) {
         const updated = applyProgressVisitUpdates(
@@ -153,39 +144,41 @@ export async function PUT(req: NextRequest) {
       const pilgrimName =
         typeof body.pilgrimName === "string"
           ? stripControlChars(body.pilgrimName).slice(0, 32)
-          : stored.n;
+          : existing.pilgrimName;
       const selectedTheme =
         typeof body.selectedTheme === "string" && VALID_THEMES.has(body.selectedTheme)
           ? body.selectedTheme
-          : stored.t;
+          : existing.selectedTheme;
       const hideFromLeaderboard =
         typeof body.hideFromLeaderboard === "boolean"
           ? body.hideFromLeaderboard
-          : stored.h === 1;
+          : existing.hideFromLeaderboard;
 
-      const payload = buildStoredPayload({
+      const saved = await savePilgrimData(userId, {
         visits,
         pilgrimName,
         selectedTheme,
         hideFromLeaderboard,
+        avatarUrl: existing.avatarUrl,
       });
 
-      if (Buffer.byteLength(JSON.stringify(payload), "utf8") > MAX_METADATA_BYTES) {
+      if (!saved.ok) {
         return NextResponse.json(
           {
-            error:
-              "Your reflections exceeded cloud storage capacity. Please shorten a few notes.",
+            error: saved.tooLargeForClerk
+              ? "Your reflections exceeded fallback storage capacity. Please shorten a few notes."
+              : "Unable to save preferences right now.",
           },
-          { status: 413, headers: NO_STORE_HEADERS }
+          { status: saved.tooLargeForClerk ? 413 : 500, headers: NO_STORE_HEADERS }
         );
       }
 
-      await client.users.updateUserMetadata(userId, {
-        privateMetadata: { yatra: payload },
-      });
-
       return NextResponse.json(
-        { ok: true, savedCount: Object.keys(visits).length },
+        {
+          ok: true,
+          savedCount: Object.keys(visits).length,
+          storageBackend: saved.backend,
+        },
         { headers: NO_STORE_HEADERS }
       );
     });

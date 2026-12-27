@@ -14,6 +14,7 @@ import {
   buildLeaderboardPage,
   type InternalRankedRow,
 } from "@/lib/leaderboard";
+import { queryLeaderboardFromDb } from "@/lib/pilgrimStore";
 
 const NO_STORE_HEADERS = {
   "Cache-Control": "private, no-store",
@@ -21,7 +22,7 @@ const NO_STORE_HEADERS = {
 };
 
 const CLERK_PAGE_SIZE = 100;
-const MAX_CLERK_SCAN = 1000; // paginates up to 10 pages (1,000 accounts) instead of stopping at 100
+const MAX_CLERK_SCAN = 1000;
 const CACHE_TTL_MS = 60_000;
 
 let memoryCache: {
@@ -32,7 +33,7 @@ let memoryCache: {
   expiresAt: number;
 } | null = null;
 
-async function fetchAllRankedRows(): Promise<{
+async function fetchClerkFallbackRows(): Promise<{
   rows: InternalRankedRow[];
   scannedUsers: number;
   truncated: boolean;
@@ -126,7 +127,35 @@ export async function GET(req: NextRequest) {
     const page = Number.parseInt(sp.get("page") ?? "1", 10) || 1;
     const pageSize = Number.parseInt(sp.get("pageSize") ?? "25", 10) || 25;
 
-    const snapshot = await fetchAllRankedRows();
+    // Prefer unlimited, indexed Neon Postgres leaderboard when populated
+    const dbResult = await queryLeaderboardFromDb({
+      currentUserId,
+      page,
+      pageSize,
+    });
+    if (dbResult) {
+      return NextResponse.json(
+        {
+          leaderboard: dbResult.leaderboard,
+          totalPilgrims: dbResult.totalPilgrims,
+          page: dbResult.page,
+          pageSize: dbResult.pageSize,
+          totalPages: dbResult.totalPages,
+          hasMore: dbResult.hasMore,
+          currentUserEntry: dbResult.currentUserEntry,
+          scannedAccounts: dbResult.totalAccounts,
+          truncated: false,
+          backend: "neon",
+          scopeNote: `Live Postgres ranking across ${dbResult.totalAccounts} migrated account${
+            dbResult.totalAccounts === 1 ? "" : "s"
+          } (Gold location-verified checks only). Opted-out profiles are excluded.`,
+          updatedAt: new Date().toISOString(),
+        },
+        { headers: NO_STORE_HEADERS }
+      );
+    }
+
+    const snapshot = await fetchClerkFallbackRows();
     const result = buildLeaderboardPage({
       rows: snapshot.rows,
       currentUserId,
@@ -140,6 +169,7 @@ export async function GET(req: NextRequest) {
         scannedAccounts: snapshot.scannedUsers,
         truncated: snapshot.truncated,
         cached: snapshot.cached,
+        backend: "clerk",
         scopeNote: snapshot.truncated
           ? `Paginated ranking across the first ${snapshot.scannedUsers} active accounts (Gold location-verified checks only).`
           : `Paginated ranking across ${snapshot.scannedUsers} registered account${

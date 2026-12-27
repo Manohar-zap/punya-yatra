@@ -1,26 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth, clerkClient } from "@clerk/nextjs/server";
+import { auth } from "@clerk/nextjs/server";
 import { ALL_SITES } from "@/data/pilgrimages";
 import {
   buildRateLimitKey,
   checkDistributedRateLimit,
   rateLimitHeaders,
 } from "@/lib/rateLimit";
-import {
-  MAX_METADATA_BYTES,
-  validateCheckinRequest,
-} from "@/lib/checkinValidation";
+import { validateCheckinRequest } from "@/lib/checkinValidation";
 import { withUserLock } from "@/lib/userLock";
-import {
-  buildStoredPayload,
-  expandStoredVisits,
-  type StoredYatraV2,
-} from "@/lib/compactProgress";
+import { loadPilgrimData, savePilgrimData } from "@/lib/pilgrimStore";
 
 const SITE_MAP = new Map(ALL_SITES.map((s) => [s.id, s]));
 
-// Per-instance in-flight guard against simultaneous double-submit replay clicks
-// (distributed cross-instance protection is handled in Phase 2).
+// Per-instance in-flight guard against simultaneous double-submit replay clicks;
+// cross-instance locking is enforced by Upstash Redis via withUserLock().
 const inFlightCheckins = new Set<string>();
 
 const NO_STORE_HEADERS = {
@@ -85,10 +78,8 @@ export async function POST(req: NextRequest) {
 
   try {
     return await withUserLock(userId, async () => {
-      const client = await clerkClient();
-      const user = await client.users.getUser(userId);
-      const stored = (user.privateMetadata?.yatra ?? {}) as StoredYatraV2;
-      const visits = expandStoredVisits(stored);
+      const existing = await loadPilgrimData(userId);
+      const visits = { ...existing.visits };
 
       const validation = validateCheckinRequest(rawBody, SITE_MAP, visits);
       if (!validation.ok) {
@@ -105,26 +96,24 @@ export async function POST(req: NextRequest) {
         verifiedByGps: true,
       };
 
-      const payload = buildStoredPayload({
+      const saved = await savePilgrimData(userId, {
         visits,
-        pilgrimName: stored.n,
-        selectedTheme: stored.t,
-        hideFromLeaderboard: stored.h === 1,
+        pilgrimName: existing.pilgrimName,
+        selectedTheme: existing.selectedTheme,
+        hideFromLeaderboard: existing.hideFromLeaderboard,
+        avatarUrl: existing.avatarUrl,
       });
 
-      if (Buffer.byteLength(JSON.stringify(payload), "utf8") > MAX_METADATA_BYTES) {
+      if (!saved.ok) {
         return NextResponse.json(
           {
-            error:
-              "Cloud reflection storage is full. Please shorten a few reflection notes.",
+            error: saved.tooLargeForClerk
+              ? "Cloud reflection storage is full. Please shorten a few reflection notes."
+              : "Unable to complete location check-in right now.",
           },
-          { status: 413, headers: NO_STORE_HEADERS }
+          { status: saved.tooLargeForClerk ? 413 : 500, headers: NO_STORE_HEADERS }
         );
       }
-
-      await client.users.updateUserMetadata(userId, {
-        privateMetadata: { yatra: payload },
-      });
 
       return NextResponse.json(
         {
@@ -136,6 +125,7 @@ export async function POST(req: NextRequest) {
           accuracy: validation.accuracyM,
           visitedAt: validation.visitedAt,
           verifiedByGps: true,
+          storageBackend: saved.backend,
         },
         { headers: NO_STORE_HEADERS }
       );
@@ -190,29 +180,37 @@ export async function DELETE(req: NextRequest) {
 
   try {
     return await withUserLock(userId, async () => {
-      const client = await clerkClient();
-      const user = await client.users.getUser(userId);
-      const stored = (user.privateMetadata?.yatra ?? {}) as StoredYatraV2;
-      const visits = expandStoredVisits(stored);
+      const existing = await loadPilgrimData(userId);
+      const visits = { ...existing.visits };
       delete visits[siteId];
 
-      const payload = buildStoredPayload({
+      const saved = await savePilgrimData(userId, {
         visits,
-        pilgrimName: stored.n,
-        selectedTheme: stored.t,
-        hideFromLeaderboard: stored.h === 1,
+        pilgrimName: existing.pilgrimName,
+        selectedTheme: existing.selectedTheme,
+        hideFromLeaderboard: existing.hideFromLeaderboard,
+        avatarUrl: existing.avatarUrl,
       });
 
-      await client.users.updateUserMetadata(userId, {
-        privateMetadata: { yatra: payload },
-      });
+      if (!saved.ok) {
+        return NextResponse.json(
+          { error: "Unable to remove check-in." },
+          { status: 500, headers: NO_STORE_HEADERS }
+        );
+      }
 
       return NextResponse.json(
-        { ok: true, removed: siteId },
+        { ok: true, removed: siteId, storageBackend: saved.backend },
         { headers: NO_STORE_HEADERS }
       );
     });
-  } catch {
+  } catch (err) {
+    if (err instanceof Error && err.message === "LOCK_TIMEOUT") {
+      return NextResponse.json(
+        { error: "Another check-in update is in progress. Please retry in a moment." },
+        { status: 409, headers: NO_STORE_HEADERS }
+      );
+    }
     return NextResponse.json(
       { error: "Unable to remove check-in." },
       { status: 500, headers: NO_STORE_HEADERS }
