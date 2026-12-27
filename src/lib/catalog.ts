@@ -7,6 +7,7 @@ import type {
   EntityType,
   PilgrimageGroup,
   SacredSite,
+  SourceReference,
 } from "@/types/pilgrimage";
 
 const GROUP_DEFAULT_ENTITY_TYPE: Record<string, EntityType> = {
@@ -72,6 +73,8 @@ export interface CatalogSite extends SacredSite {
   resolvedEntityType: EntityType;
   resolvedEditorialStatus: EditorialStatus;
   resolvedCoordinateConfidence: CoordinateConfidence;
+  resolvedSources: SourceReference[];
+  sourceScope: "site" | "circuit" | "none";
 }
 
 export function inferSiteEntityType(groupId: string, site: SacredSite): EntityType {
@@ -111,14 +114,20 @@ export function getEntityTypeLabel(type: EntityType): string {
   }
 }
 
-export const ALL_CATALOG_SITES: CatalogSite[] = ALL_SITES.map((s) => ({
-  ...s,
-  canonicalPlaceId: getCanonicalPlaceId(s.id),
-  resolvedEntityType: inferSiteEntityType(s.groupId, s),
-  resolvedEditorialStatus: s.editorialStatus ?? SITE_EDITORIAL_OVERRIDES[s.id] ?? "draft",
-  resolvedCoordinateConfidence:
-    s.coordinateConfidence ?? SITE_COORD_CONFIDENCE_OVERRIDES[s.id] ?? "approximate",
-}));
+export const ALL_CATALOG_SITES: CatalogSite[] = ALL_SITES.map((s) => {
+  const siteSources = s.sources && s.sources.length > 0 ? s.sources : null;
+  const circuitSources = CIRCUIT_HERITAGE[s.groupId]?.sources ?? [];
+  return {
+    ...s,
+    canonicalPlaceId: getCanonicalPlaceId(s.id),
+    resolvedEntityType: inferSiteEntityType(s.groupId, s),
+    resolvedEditorialStatus: s.editorialStatus ?? SITE_EDITORIAL_OVERRIDES[s.id] ?? "draft",
+    resolvedCoordinateConfidence:
+      s.coordinateConfidence ?? SITE_COORD_CONFIDENCE_OVERRIDES[s.id] ?? "approximate",
+    resolvedSources: siteSources ?? circuitSources,
+    sourceScope: siteSources ? "site" : circuitSources.length > 0 ? "circuit" : "none",
+  };
+});
 
 export const CANONICAL_UNIQUE_PLACE_COUNT = new Set(
   ALL_CATALOG_SITES.map((s) => s.canonicalPlaceId)

@@ -7,6 +7,7 @@ import {
   Bookmark,
   Check,
   Copy,
+  Download,
   ExternalLink,
   Globe2,
   Map as MapIcon,
@@ -206,6 +207,38 @@ export function YatraPlannerView({ userLocation, onNotify }: YatraPlannerViewPro
     persistSavedPlans(next);
   };
 
+  const handleExportPlanJson = () => {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      planName: planName.trim() || "My Sacred Yatra",
+      startCity,
+      durationDays: days,
+      distanceNote:
+        "Straight-line geographic distance (Haversine) only — actual road distance and travel time vary.",
+      totalStraightLineKm: Number(summary.totalStraightLineKm.toFixed(1)),
+      hasInternationalStops: summary.hasInternationalStops,
+      stops: summary.stops.map((st) => ({
+        order: st.order,
+        siteId: st.site.id,
+        canonicalPlaceId: st.site.canonicalPlaceId,
+        name: st.site.name,
+        entityType: st.site.resolvedEntityType,
+        country: st.site.country,
+        state: st.site.state,
+        legStraightLineKm: Number(st.legStraightLineKm.toFixed(1)),
+        mapsUrl: st.site.mapsUrl,
+      })),
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `yatra-plan-${Date.now()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    onNotify("Exported itinerary as JSON.");
+  };
+
   const handleCopyShareLink = async () => {
     const token = encodeShareablePlan({
       name: planName,
@@ -288,6 +321,15 @@ export function YatraPlannerView({ userLocation, onNotify }: YatraPlannerViewPro
             >
               {copiedKey === "share" ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
               Share Link
+            </button>
+            <button
+              type="button"
+              onClick={handleExportPlanJson}
+              disabled={summary.stops.length === 0}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 px-3 py-2 text-xs font-semibold text-white disabled:opacity-45 transition cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Export JSON
             </button>
           </div>
         </div>

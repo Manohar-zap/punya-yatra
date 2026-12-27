@@ -189,7 +189,13 @@ export async function PUT(req: NextRequest) {
         { headers: NO_STORE_HEADERS }
       );
     });
-  } catch {
+  } catch (err) {
+    if (err instanceof Error && err.message === "LOCK_TIMEOUT") {
+      return NextResponse.json(
+        { error: "Another progress update is in progress. Please retry in a moment." },
+        { status: 409, headers: NO_STORE_HEADERS }
+      );
+    }
     return NextResponse.json(
       { error: "Unable to save preferences" },
       { status: 500, headers: NO_STORE_HEADERS }

@@ -52,7 +52,7 @@ import { DiscoveryView } from "@/components/DiscoveryView";
 import { YatraPlannerView } from "@/components/YatraPlannerView";
 import { ProgressDashboard } from "@/components/ProgressDashboard";
 import { countUniqueCanonicalVisited } from "@/lib/catalog";
-import type { LeaderboardEntry } from "@/app/api/leaderboard/route";
+import type { LeaderboardEntry } from "@/lib/leaderboard";
 
 type ActiveTab = "lists" | "discover" | "near" | "planner" | "badges" | "leaderboard";
 
@@ -83,26 +83,45 @@ export function PunyaYatraApp() {
   const [syncStatus, setSyncStatus] = useState<"idle" | "syncing" | "synced" | "error">("idle");
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [leaderboardTotal, setLeaderboardTotal] = useState(0);
+  const [leaderboardPage, setLeaderboardPage] = useState(1);
+  const [leaderboardTotalPages, setLeaderboardTotalPages] = useState(1);
+  const [leaderboardScopeNote, setLeaderboardScopeNote] = useState<string>("");
+  const [leaderboardMyEntry, setLeaderboardMyEntry] = useState<LeaderboardEntry | null>(null);
   const [leaderboardLoading, setLeaderboardLoading] = useState(false);
   const [leaderboardError, setLeaderboardError] = useState<string | null>(null);
   const cloudReadyRef = useRef(false);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSavedJsonRef = useRef<string>("");
 
-  const fetchLeaderboard = useCallback(async () => {
+  const fetchLeaderboard = useCallback(async (pageNum = 1) => {
     setLeaderboardLoading(true);
     setLeaderboardError(null);
     try {
-      const res = await fetch("/api/leaderboard", { cache: "no-store" });
+      const res = await fetch(
+        `/api/leaderboard?page=${Math.max(1, pageNum)}&pageSize=25`,
+        { cache: "no-store" }
+      );
       if (!res.ok) throw new Error("leaderboard-failed");
       const data = (await res.json()) as {
         leaderboard?: LeaderboardEntry[];
         totalPilgrims?: number;
+        page?: number;
+        totalPages?: number;
+        scopeNote?: string;
+        currentUserEntry?: LeaderboardEntry | null;
       };
       setLeaderboard(Array.isArray(data.leaderboard) ? data.leaderboard : []);
       setLeaderboardTotal(
         typeof data.totalPilgrims === "number" ? data.totalPilgrims : 0
       );
+      setLeaderboardPage(typeof data.page === "number" ? data.page : pageNum);
+      setLeaderboardTotalPages(
+        typeof data.totalPages === "number" ? Math.max(1, data.totalPages) : 1
+      );
+      setLeaderboardScopeNote(
+        typeof data.scopeNote === "string" ? data.scopeNote : ""
+      );
+      setLeaderboardMyEntry(data.currentUserEntry ?? null);
     } catch {
       setLeaderboardError("Could not load the leaderboard right now. Please try again.");
     } finally {
@@ -112,9 +131,9 @@ export function PunyaYatraApp() {
 
   useEffect(() => {
     if (activeTab === "leaderboard") {
-      fetchLeaderboard();
+      fetchLeaderboard(leaderboardPage);
     }
-  }, [activeTab, fetchLeaderboard]);
+  }, [activeTab, leaderboardPage, fetchLeaderboard]);
 
   const activeTheme = useMemo(() => getTheme(deityFilter), [deityFilter]);
   // Guests are strictly view-only: never show or mutate progress while signed out
@@ -635,11 +654,6 @@ export function PunyaYatraApp() {
     }
   };
 
-  const uniqueVisitedCount = useMemo(
-    () => Object.keys(activeVisits).length,
-    [activeVisits]
-  );
-
   const majorStats = useMemo(() => {
     const totalMajorSites = MAJOR_GROUPS.reduce((acc, g) => acc + g.sites.length, 0);
     const doneMajorSites = MAJOR_GROUPS.reduce(
@@ -987,6 +1001,13 @@ export function PunyaYatraApp() {
     <div className="relative min-h-screen overflow-x-hidden">
       <MandalaBg />
 
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-xl focus:bg-black focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:text-white focus:border focus:border-white/40"
+      >
+        Skip to main content
+      </a>
+
       {/* Full-screen Sacred Path & Theme Selector at Start */}
       {hydrated && showPathSelector && (
         <DeitySelectorScreen
@@ -1101,7 +1122,7 @@ export function PunyaYatraApp() {
       </header>
 
       {/* Main Content */}
-      <main className="relative z-10 max-w-6xl mx-auto px-3.5 sm:px-6 pt-6 sm:pt-8 pb-[max(5rem,calc(4rem+env(safe-area-inset-bottom)))]">
+      <main id="main-content" className="relative z-10 max-w-6xl mx-auto px-3.5 sm:px-6 pt-6 sm:pt-8 pb-[max(5rem,calc(4rem+env(safe-area-inset-bottom)))]">
         {/* Hero */}
         <section className="text-center max-w-3xl mx-auto mb-8">
           <div
@@ -1494,9 +1515,9 @@ export function PunyaYatraApp() {
 
         {/* Tab: Global Leaderboard */}
         {activeTab === "leaderboard" && (() => {
-          const myEntry = leaderboard.find((e) => e.isCurrentUser) ?? null;
-          const topThree = leaderboard.slice(0, 3);
-          const rest = leaderboard.slice(3);
+          const myEntry = leaderboardMyEntry ?? leaderboard.find((e) => e.isCurrentUser) ?? null;
+          const topThree = leaderboardPage === 1 ? leaderboard.slice(0, 3) : [];
+          const rest = leaderboardPage === 1 ? leaderboard.slice(3) : leaderboard;
           const renderAvatar = (entry: LeaderboardEntry, sizeClass: string, ringClass: string) =>
             entry.avatar ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -1519,13 +1540,14 @@ export function PunyaYatraApp() {
 
               <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
                 <p className="text-xs sm:text-sm" style={{ color: "var(--text-muted)" }}>
-                  {leaderboardTotal > 0
-                    ? `Ranked across ${leaderboardTotal} active pilgrim${leaderboardTotal === 1 ? "" : "s"} (up to 100 accounts fetched) by Gold location-verified seals & check-ins.`
-                    : "Ranked across active accounts by Gold location-verified seals, then total Gold check-ins. Opted-out profiles are excluded."}
+                  {leaderboardScopeNote ||
+                    (leaderboardTotal > 0
+                      ? `Paginated ranking across ${leaderboardTotal} active pilgrim${leaderboardTotal === 1 ? "" : "s"} (Gold location-verified checks only).`
+                      : "Ranked across active accounts by Gold location-verified seals, then total Gold check-ins. Opted-out profiles are excluded.")}
                 </p>
                 <button
                   type="button"
-                  onClick={fetchLeaderboard}
+                  onClick={() => fetchLeaderboard(leaderboardPage)}
                   disabled={leaderboardLoading}
                   className="inline-flex items-center gap-1.5 rounded-full bg-white/10 hover:bg-white/15 border px-3.5 py-1.5 text-xs font-semibold text-white transition cursor-pointer disabled:opacity-60"
                   style={{ borderColor: "var(--border-color)" }}
@@ -1583,7 +1605,7 @@ export function PunyaYatraApp() {
                   <p className="text-sm text-rose-300">{leaderboardError}</p>
                   <button
                     type="button"
-                    onClick={fetchLeaderboard}
+                    onClick={() => fetchLeaderboard(leaderboardPage)}
                     className="theme-btn rounded-full px-4 py-2 text-xs font-bold cursor-pointer"
                   >
                     Try Again
@@ -1601,7 +1623,8 @@ export function PunyaYatraApp() {
                 </div>
               ) : (
                 <>
-                  {/* Top 3 Podium */}
+                  {/* Top 3 Podium (Page 1 only) */}
+                  {topThree.length > 0 && (
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6 items-end">
                     {topThree.map((entry) => {
                       const isFirst = entry.rank === 1;
@@ -1686,6 +1709,7 @@ export function PunyaYatraApp() {
                       );
                     })}
                   </div>
+                  )}
 
                   {/* Ranks #4+ */}
                   {rest.length > 0 && (
@@ -1747,6 +1771,29 @@ export function PunyaYatraApp() {
                           </div>
                         );
                       })}
+                    </div>
+                  )}
+                  {leaderboardTotalPages > 1 && (
+                    <div className="mt-5 flex items-center justify-center gap-3">
+                      <button
+                        type="button"
+                        disabled={leaderboardPage <= 1 || leaderboardLoading}
+                        onClick={() => setLeaderboardPage((p) => Math.max(1, p - 1))}
+                        className="rounded-full bg-white/10 hover:bg-white/20 border border-white/20 px-4 py-1.5 text-xs font-semibold text-white disabled:opacity-40 cursor-pointer"
+                      >
+                        ← Previous
+                      </button>
+                      <span className="text-xs font-semibold" style={{ color: "var(--text-muted)" }}>
+                        Page {leaderboardPage} of {leaderboardTotalPages}
+                      </span>
+                      <button
+                        type="button"
+                        disabled={leaderboardPage >= leaderboardTotalPages || leaderboardLoading}
+                        onClick={() => setLeaderboardPage((p) => Math.min(leaderboardTotalPages, p + 1))}
+                        className="rounded-full bg-white/10 hover:bg-white/20 border border-white/20 px-4 py-1.5 text-xs font-semibold text-white disabled:opacity-40 cursor-pointer"
+                      >
+                        Next →
+                      </button>
                     </div>
                   )}
                 </>

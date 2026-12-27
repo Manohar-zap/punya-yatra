@@ -9,7 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "audit:data": "node scripts/audit-data.mjs",
-    "test:unit": "node --test tests/unit/core.test.mjs tests/unit/checkin.test.mjs tests/unit/rateLimit.test.mjs tests/unit/planner-and-catalog.test.mjs tests/unit/security-release1.test.mjs"
+    "test:unit": "node --test tests/unit/core.test.mjs tests/unit/checkin.test.mjs tests/unit/rateLimit.test.mjs tests/unit/planner-and-catalog.test.mjs tests/unit/security-release1.test.mjs tests/unit/upgrades-v2.test.mjs"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.15.3",
@@ -24,6 +24,8 @@
     "@types/node": "^22.15.29",
     "@types/react": "^19.1.6",
     "@types/react-dom": "^19.1.5",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.5.12",
     "tailwindcss": "^4.1.8",
     "typescript": "^5.8.3"
   }

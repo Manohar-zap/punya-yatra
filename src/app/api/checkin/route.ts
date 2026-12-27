@@ -140,7 +140,13 @@ export async function POST(req: NextRequest) {
         { headers: NO_STORE_HEADERS }
       );
     });
-  } catch {
+  } catch (err) {
+    if (err instanceof Error && err.message === "LOCK_TIMEOUT") {
+      return NextResponse.json(
+        { error: "Another check-in update is in progress. Please retry in a moment." },
+        { status: 409, headers: NO_STORE_HEADERS }
+      );
+    }
     return NextResponse.json(
       { error: "Unable to complete location check-in right now." },
       { status: 500, headers: NO_STORE_HEADERS }

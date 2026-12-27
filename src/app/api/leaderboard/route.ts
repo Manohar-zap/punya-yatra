@@ -10,26 +10,98 @@ import {
   expandStoredVisits,
   type StoredYatraV2,
 } from "@/lib/compactProgress";
-
-export interface LeaderboardEntry {
-  rank: number;
-  name: string;
-  avatar: string | null;
-  verifiedSites: number;
-  badgesEarned: number;
-  theme: string;
-  isCurrentUser: boolean;
-}
+import {
+  buildLeaderboardPage,
+  type InternalRankedRow,
+} from "@/lib/leaderboard";
 
 const NO_STORE_HEADERS = {
   "Cache-Control": "private, no-store",
   "X-Content-Type-Options": "nosniff",
 };
 
+const CLERK_PAGE_SIZE = 100;
+const MAX_CLERK_SCAN = 1000; // paginates up to 10 pages (1,000 accounts) instead of stopping at 100
+const CACHE_TTL_MS = 60_000;
+
+let memoryCache: {
+  rows: InternalRankedRow[];
+  scannedUsers: number;
+  truncated: boolean;
+  updatedAt: string;
+  expiresAt: number;
+} | null = null;
+
+async function fetchAllRankedRows(): Promise<{
+  rows: InternalRankedRow[];
+  scannedUsers: number;
+  truncated: boolean;
+  updatedAt: string;
+  cached: boolean;
+}> {
+  const now = Date.now();
+  if (memoryCache && memoryCache.expiresAt > now) {
+    return { ...memoryCache, cached: true };
+  }
+
+  const client = await clerkClient();
+  const rows: InternalRankedRow[] = [];
+  let offset = 0;
+  let scannedUsers = 0;
+  let truncated = false;
+
+  while (offset < MAX_CLERK_SCAN) {
+    const { data: users } = await client.users.getUserList({
+      limit: CLERK_PAGE_SIZE,
+      offset,
+    });
+    if (!users.length) break;
+
+    scannedUsers += users.length;
+    for (const u of users) {
+      const stored = (u.privateMetadata?.yatra ?? {}) as StoredYatraV2;
+      const visits = expandStoredVisits(stored);
+      const verifiedSites = Object.values(visits).filter(
+        (v) => v?.verifiedByGps === true
+      ).length;
+      const badgesEarned = PILGRIMAGE_GROUPS.filter((g) =>
+        g.sites.every((s) => visits[s.id]?.verifiedByGps === true)
+      ).length;
+      const safeName =
+        (typeof stored.n === "string" && stored.n.trim()) ||
+        u.firstName ||
+        "Devoted Yatri";
+
+      rows.push({
+        uid: u.id,
+        name: safeName.slice(0, 32),
+        avatar: u.imageUrl || null,
+        verifiedSites,
+        badgesEarned,
+        theme: typeof stored.t === "string" ? stored.t : "all",
+        hidden: stored.h === 1,
+      });
+    }
+
+    if (users.length < CLERK_PAGE_SIZE) break;
+    offset += CLERK_PAGE_SIZE;
+    if (offset >= MAX_CLERK_SCAN) truncated = true;
+  }
+
+  const updatedAt = new Date().toISOString();
+  memoryCache = {
+    rows,
+    scannedUsers,
+    truncated,
+    updatedAt,
+    expiresAt: now + CACHE_TTL_MS,
+  };
+  return { rows, scannedUsers, truncated, updatedAt, cached: false };
+}
+
 export async function GET(req: NextRequest) {
   try {
     const { userId: currentUserId } = await auth();
-    // Stricter limit for unauthenticated callers to protect Clerk API quota
     const { key: rlKey, authenticated } = buildRateLimitKey(
       "leaderboard",
       currentUserId,
@@ -50,70 +122,37 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const client = await clerkClient();
+    const sp = req.nextUrl.searchParams;
+    const page = Number.parseInt(sp.get("page") ?? "1", 10) || 1;
+    const pageSize = Number.parseInt(sp.get("pageSize") ?? "25", 10) || 25;
 
-    // Fetch up to 100 users from Clerk (never expose emails, IDs, notes, or private metadata!)
-    const { data: users } = await client.users.getUserList({
-      limit: 100,
+    const snapshot = await fetchAllRankedRows();
+    const result = buildLeaderboardPage({
+      rows: snapshot.rows,
+      currentUserId,
+      page,
+      pageSize,
     });
-
-    const scored = users
-      .map((u) => {
-        const stored = (u.privateMetadata?.yatra ?? {}) as StoredYatraV2;
-        const isCurrentUser = Boolean(currentUserId && u.id === currentUserId);
-        // Honor user leaderboard visibility opt-out (never expose opted-out users publicly)
-        if (stored.h === 1 && !isCurrentUser) return null;
-
-        const visits = expandStoredVisits(stored);
-        // Anti-fake integrity: leaderboard ranks STRICTLY by live GPS-verified (Gold) check-ins only!
-        const verifiedSites = Object.values(visits).filter(
-          (v) => v?.verifiedByGps === true
-        ).length;
-        const badgesEarned = PILGRIMAGE_GROUPS.filter((g) =>
-          g.sites.every((s) => visits[s.id]?.verifiedByGps === true)
-        ).length;
-
-        const safeName =
-          (typeof stored.n === "string" && stored.n.trim()) ||
-          u.firstName ||
-          "Devoted Yatri";
-
-        return {
-          name: safeName.slice(0, 32),
-          avatar: u.imageUrl || null,
-          verifiedSites,
-          badgesEarned,
-          theme: typeof stored.t === "string" ? stored.t : "all",
-          isCurrentUser,
-        };
-      })
-      .filter((entry): entry is NonNullable<typeof entry> => entry !== null)
-      .filter((entry) => entry.verifiedSites > 0 || entry.isCurrentUser)
-      .sort((a, b) => {
-        if (b.badgesEarned !== a.badgesEarned) return b.badgesEarned - a.badgesEarned;
-        if (b.verifiedSites !== a.verifiedSites) return b.verifiedSites - a.verifiedSites;
-        return a.name.localeCompare(b.name);
-      });
-
-    const leaderboard: LeaderboardEntry[] = scored.slice(0, 50).map((entry, idx) => ({
-      rank: idx + 1,
-      ...entry,
-    }));
 
     return NextResponse.json(
       {
-        leaderboard,
-        totalPilgrims: scored.length,
-        scopeNote:
-          "Ranked across up to 100 active accounts by Gold (location-verified) seals and check-ins. Opted-out profiles are excluded.",
-        updatedAt: new Date().toISOString(),
+        ...result,
+        scannedAccounts: snapshot.scannedUsers,
+        truncated: snapshot.truncated,
+        cached: snapshot.cached,
+        scopeNote: snapshot.truncated
+          ? `Paginated ranking across the first ${snapshot.scannedUsers} active accounts (Gold location-verified checks only).`
+          : `Paginated ranking across ${snapshot.scannedUsers} registered account${
+              snapshot.scannedUsers === 1 ? "" : "s"
+            } (Gold location-verified checks only). Opted-out profiles are excluded.`,
+        updatedAt: snapshot.updatedAt,
       },
       { headers: NO_STORE_HEADERS }
     );
   } catch {
     return NextResponse.json(
       { error: "Unable to load leaderboard right now.", leaderboard: [] },
-      { status: 500 }
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
 }
