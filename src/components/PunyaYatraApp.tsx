@@ -175,7 +175,6 @@ export function PunyaYatraApp() {
     setState(loaded);
     if (loaded.selectedTheme) {
       setDeityFilter(loaded.selectedTheme);
-      setShowPathSelector(false);
     }
     // Register lightweight read-only offline Service Worker (non-fatal if unsupported)
     registerServiceWorker();
@@ -222,7 +221,6 @@ export function PunyaYatraApp() {
         }));
         if (mergedTheme) {
           setDeityFilter(mergedTheme);
-          setShowPathSelector(false);
         }
 
         cloudReadyRef.current = true;
@@ -296,8 +294,8 @@ export function PunyaYatraApp() {
   // instead of immediately exiting the site!
   const navDepth = useMemo(() => {
     let d = 0;
-    if (activeTab !== "lists") d += 1;
-    if (hydrated && showPathSelector && state.selectedTheme) d += 1;
+    if (!showPathSelector) d += 1;
+    if (!showPathSelector && activeTab === "near") d += 1;
     if (selectedGroupId) d += 1;
     if (selectedGroupId && groupShowAllLocations) d += 1;
     if (badgeGroup) d += 1;
@@ -305,10 +303,8 @@ export function PunyaYatraApp() {
     if (verifySite) d += 1;
     return d;
   }, [
-    activeTab,
-    hydrated,
     showPathSelector,
-    state.selectedTheme,
+    activeTab,
     selectedGroupId,
     groupShowAllLocations,
     badgeGroup,
@@ -328,11 +324,9 @@ export function PunyaYatraApp() {
       setGroupShowAllLocations(false);
     } else if (selectedGroupId) {
       setSelectedGroupId(null);
-    } else if (showPathSelector && state.selectedTheme) {
-      setShowPathSelector(false);
-    } else if (activeTab === "near") {
+    } else if (!showPathSelector && activeTab === "near") {
       setActiveTab("lists");
-    } else if (activeTab !== "lists") {
+    } else if (!showPathSelector) {
       setActiveTab("lists");
       setShowPathSelector(true);
     }
@@ -343,7 +337,6 @@ export function PunyaYatraApp() {
     selectedGroupId,
     groupShowAllLocations,
     showPathSelector,
-    state.selectedTheme,
     activeTab,
   ]);
 
@@ -1072,8 +1065,8 @@ export function PunyaYatraApp() {
         Skip to main content
       </a>
 
-      {/* Full-screen Home Page: Menu Options & Sacred Path Selector */}
-      {hydrated && showPathSelector && (
+      {/* Main Home Page: Menu Options & Choose Your Sacred Path */}
+      {showPathSelector && (
         <DeitySelectorScreen
           currentTheme={deityFilter}
           badgesCount={unlockedBadgesCount}
@@ -1085,9 +1078,6 @@ export function PunyaYatraApp() {
             setActiveTab(section);
             setShowPathSelector(false);
           }}
-          onClose={
-            state.selectedTheme ? () => setShowPathSelector(false) : undefined
-          }
         />
       )}
 
