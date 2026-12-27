@@ -10,6 +10,7 @@ import {
   MAX_METADATA_BYTES,
   validateCheckinRequest,
 } from "@/lib/checkinValidation";
+import { withUserLock } from "@/lib/userLock";
 import {
   buildStoredPayload,
   expandStoredVisits,
@@ -83,60 +84,62 @@ export async function POST(req: NextRequest) {
   if (lockKey) inFlightCheckins.add(lockKey);
 
   try {
-    const client = await clerkClient();
-    const user = await client.users.getUser(userId);
-    const stored = (user.privateMetadata?.yatra ?? {}) as StoredYatraV2;
-    const visits = expandStoredVisits(stored);
+    return await withUserLock(userId, async () => {
+      const client = await clerkClient();
+      const user = await client.users.getUser(userId);
+      const stored = (user.privateMetadata?.yatra ?? {}) as StoredYatraV2;
+      const visits = expandStoredVisits(stored);
 
-    const validation = validateCheckinRequest(rawBody, SITE_MAP, visits);
-    if (!validation.ok) {
-      return NextResponse.json(validation.body, {
-        status: validation.status,
-        headers: NO_STORE_HEADERS,
-      });
-    }
+      const validation = validateCheckinRequest(rawBody, SITE_MAP, visits);
+      if (!validation.ok) {
+        return NextResponse.json(validation.body, {
+          status: validation.status,
+          headers: NO_STORE_HEADERS,
+        });
+      }
 
-    // Raw coordinates are discarded immediately after validation (never stored or logged).
-    visits[validation.site.id] = {
-      ...(visits[validation.site.id] ?? {}),
-      visitedAt: validation.visitedAt,
-      verifiedByGps: true,
-    };
-
-    const payload = buildStoredPayload({
-      visits,
-      pilgrimName: stored.n,
-      selectedTheme: stored.t,
-      hideFromLeaderboard: stored.h === 1,
-    });
-
-    if (Buffer.byteLength(JSON.stringify(payload), "utf8") > MAX_METADATA_BYTES) {
-      return NextResponse.json(
-        {
-          error:
-            "Cloud reflection storage is full. Please shorten a few reflection notes.",
-        },
-        { status: 413, headers: NO_STORE_HEADERS }
-      );
-    }
-
-    await client.users.updateUserMetadata(userId, {
-      privateMetadata: { yatra: payload },
-    });
-
-    return NextResponse.json(
-      {
-        ok: true,
-        verified: true,
-        verificationMethod: validation.verificationMethod,
-        directZone: validation.directZone,
-        distanceKm: validation.distanceKm,
-        accuracy: validation.accuracyM,
+      // Raw coordinates are discarded immediately after validation (never stored or logged).
+      visits[validation.site.id] = {
+        ...(visits[validation.site.id] ?? {}),
         visitedAt: validation.visitedAt,
         verifiedByGps: true,
-      },
-      { headers: NO_STORE_HEADERS }
-    );
+      };
+
+      const payload = buildStoredPayload({
+        visits,
+        pilgrimName: stored.n,
+        selectedTheme: stored.t,
+        hideFromLeaderboard: stored.h === 1,
+      });
+
+      if (Buffer.byteLength(JSON.stringify(payload), "utf8") > MAX_METADATA_BYTES) {
+        return NextResponse.json(
+          {
+            error:
+              "Cloud reflection storage is full. Please shorten a few reflection notes.",
+          },
+          { status: 413, headers: NO_STORE_HEADERS }
+        );
+      }
+
+      await client.users.updateUserMetadata(userId, {
+        privateMetadata: { yatra: payload },
+      });
+
+      return NextResponse.json(
+        {
+          ok: true,
+          verified: true,
+          verificationMethod: validation.verificationMethod,
+          directZone: validation.directZone,
+          distanceKm: validation.distanceKm,
+          accuracy: validation.accuracyM,
+          visitedAt: validation.visitedAt,
+          verifiedByGps: true,
+        },
+        { headers: NO_STORE_HEADERS }
+      );
+    });
   } catch {
     return NextResponse.json(
       { error: "Unable to complete location check-in right now." },
@@ -180,27 +183,29 @@ export async function DELETE(req: NextRequest) {
   }
 
   try {
-    const client = await clerkClient();
-    const user = await client.users.getUser(userId);
-    const stored = (user.privateMetadata?.yatra ?? {}) as StoredYatraV2;
-    const visits = expandStoredVisits(stored);
-    delete visits[siteId];
+    return await withUserLock(userId, async () => {
+      const client = await clerkClient();
+      const user = await client.users.getUser(userId);
+      const stored = (user.privateMetadata?.yatra ?? {}) as StoredYatraV2;
+      const visits = expandStoredVisits(stored);
+      delete visits[siteId];
 
-    const payload = buildStoredPayload({
-      visits,
-      pilgrimName: stored.n,
-      selectedTheme: stored.t,
-      hideFromLeaderboard: stored.h === 1,
+      const payload = buildStoredPayload({
+        visits,
+        pilgrimName: stored.n,
+        selectedTheme: stored.t,
+        hideFromLeaderboard: stored.h === 1,
+      });
+
+      await client.users.updateUserMetadata(userId, {
+        privateMetadata: { yatra: payload },
+      });
+
+      return NextResponse.json(
+        { ok: true, removed: siteId },
+        { headers: NO_STORE_HEADERS }
+      );
     });
-
-    await client.users.updateUserMetadata(userId, {
-      privateMetadata: { yatra: payload },
-    });
-
-    return NextResponse.json(
-      { ok: true, removed: siteId },
-      { headers: NO_STORE_HEADERS }
-    );
   } catch {
     return NextResponse.json(
       { error: "Unable to remove check-in." },

@@ -10,6 +10,7 @@ import {
   MAX_METADATA_BYTES,
   stripControlChars,
 } from "@/lib/checkinValidation";
+import { withUserLock } from "@/lib/userLock";
 import {
   buildStoredPayload,
   expandStoredVisits,
@@ -127,65 +128,67 @@ export async function PUT(req: NextRequest) {
   }
 
   try {
-    const body = rawBody as Record<string, unknown>;
-    const client = await clerkClient();
-    const user = await client.users.getUser(userId);
-    const stored = (user.privateMetadata?.yatra ?? {}) as StoredYatraV2;
-    let visits = expandStoredVisits(stored);
+    return await withUserLock(userId, async () => {
+      const body = rawBody as Record<string, unknown>;
+      const client = await clerkClient();
+      const user = await client.users.getUser(userId);
+      const stored = (user.privateMetadata?.yatra ?? {}) as StoredYatraV2;
+      let visits = expandStoredVisits(stored);
 
-    if (body.visits !== undefined) {
-      const updated = applyProgressVisitUpdates(
+      if (body.visits !== undefined) {
+        const updated = applyProgressVisitUpdates(
+          visits,
+          body.visits,
+          VALID_SITE_IDS
+        );
+        if (!updated.ok) {
+          return NextResponse.json(
+            { error: updated.error },
+            { status: updated.status, headers: NO_STORE_HEADERS }
+          );
+        }
+        visits = updated.visits;
+      }
+
+      const pilgrimName =
+        typeof body.pilgrimName === "string"
+          ? stripControlChars(body.pilgrimName).slice(0, 32)
+          : stored.n;
+      const selectedTheme =
+        typeof body.selectedTheme === "string" && VALID_THEMES.has(body.selectedTheme)
+          ? body.selectedTheme
+          : stored.t;
+      const hideFromLeaderboard =
+        typeof body.hideFromLeaderboard === "boolean"
+          ? body.hideFromLeaderboard
+          : stored.h === 1;
+
+      const payload = buildStoredPayload({
         visits,
-        body.visits,
-        VALID_SITE_IDS
-      );
-      if (!updated.ok) {
+        pilgrimName,
+        selectedTheme,
+        hideFromLeaderboard,
+      });
+
+      if (Buffer.byteLength(JSON.stringify(payload), "utf8") > MAX_METADATA_BYTES) {
         return NextResponse.json(
-          { error: updated.error },
-          { status: updated.status, headers: NO_STORE_HEADERS }
+          {
+            error:
+              "Your reflections exceeded cloud storage capacity. Please shorten a few notes.",
+          },
+          { status: 413, headers: NO_STORE_HEADERS }
         );
       }
-      visits = updated.visits;
-    }
 
-    const pilgrimName =
-      typeof body.pilgrimName === "string"
-        ? stripControlChars(body.pilgrimName).slice(0, 32)
-        : stored.n;
-    const selectedTheme =
-      typeof body.selectedTheme === "string" && VALID_THEMES.has(body.selectedTheme)
-        ? body.selectedTheme
-        : stored.t;
-    const hideFromLeaderboard =
-      typeof body.hideFromLeaderboard === "boolean"
-        ? body.hideFromLeaderboard
-        : stored.h === 1;
+      await client.users.updateUserMetadata(userId, {
+        privateMetadata: { yatra: payload },
+      });
 
-    const payload = buildStoredPayload({
-      visits,
-      pilgrimName,
-      selectedTheme,
-      hideFromLeaderboard,
-    });
-
-    if (Buffer.byteLength(JSON.stringify(payload), "utf8") > MAX_METADATA_BYTES) {
       return NextResponse.json(
-        {
-          error:
-            "Your reflections exceeded cloud storage capacity. Please shorten a few notes.",
-        },
-        { status: 413, headers: NO_STORE_HEADERS }
+        { ok: true, savedCount: Object.keys(visits).length },
+        { headers: NO_STORE_HEADERS }
       );
-    }
-
-    await client.users.updateUserMetadata(userId, {
-      privateMetadata: { yatra: payload },
     });
-
-    return NextResponse.json(
-      { ok: true, savedCount: Object.keys(visits).length },
-      { headers: NO_STORE_HEADERS }
-    );
   } catch {
     return NextResponse.json(
       { error: "Unable to save preferences" },

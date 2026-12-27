@@ -46,12 +46,18 @@ export function loadState(userId?: string): AppState {
         ? (parsed.lastLocation as unknown as AppState["lastLocation"])
         : undefined;
 
+    const safeHide =
+      userId && typeof parsed.hideFromLeaderboard === "boolean"
+        ? parsed.hideFromLeaderboard
+        : undefined;
+
     return {
       visits: safeVisits,
       customSites: [],
       pilgrimName: safeName,
       selectedTheme: safeTheme,
       lastLocation: safeLoc,
+      ...(safeHide !== undefined ? { hideFromLeaderboard: safeHide } : {}),
     };
   } catch {
     return DEFAULT_STATE;
@@ -70,6 +76,9 @@ export function saveState(state: AppState, userId?: string): void {
           pilgrimName: state.pilgrimName.slice(0, 32),
           selectedTheme: state.selectedTheme,
           lastLocation: state.lastLocation,
+          ...(typeof state.hideFromLeaderboard === "boolean"
+            ? { hideFromLeaderboard: state.hideFromLeaderboard }
+            : {}),
         }
       : {
           visits: {},

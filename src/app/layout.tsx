@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://punya-yatra-alpha.vercel.app"),
   title: "Punya Yatra · पुण्य यात्रा — Sacred Pilgrimage Tracker",
   description:
-    "Track India's 27 sacred Hindu pilgrimage circuits (12 Jyotirlingas, Shakti Peethas, Char Dham, Sapta Puri, Pancha Sarovar & more), discover nearby temples from any location, sync across devices, and earn shareable Instagram badges.",
+    "Track 44 sacred pilgrimage circuits (12 Jyotirlingas, Shakti Peethas, Char Dham, Sapta Puri, Pancha Sarovar & more), plan multi-circuit yatras, discover nearby shrines, and earn shareable badges.",
   keywords: [
     "Hindu pilgrimage tracker",
     "12 Jyotirlingas",
@@ -53,13 +53,13 @@ export const metadata: Metadata = {
     siteName: "Punya Yatra",
     title: "Punya Yatra · पुण्य यात्रा — Sacred Pilgrimage Tracker",
     description:
-      "Choose your sacred path (Shiva, Vishnu, Shakti & more), track 27 pilgrimage circuits across Bharat, sync across phone & PC, and earn shareable Instagram badges.",
+      "Choose your sacred path (Shiva, Vishnu, Brahma & more), track 44 pilgrimage circuits across Bharat & beyond, plan multi-stop yatras, and earn shareable badges.",
   },
   twitter: {
     card: "summary_large_image",
     title: "Punya Yatra · पुण्य यात्रा",
     description:
-      "Track 27 sacred Hindu pilgrimage circuits across Bharat and unlock Instagram-ready achievement badges.",
+      "Track 44 sacred pilgrimage circuits, plan multi-circuit yatras, and unlock shareable achievement seals.",
   },
 };
 
