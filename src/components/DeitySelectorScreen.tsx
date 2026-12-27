@@ -63,7 +63,7 @@ export function DeitySelectorScreen({
           </p>
         </div>
 
-        {/* Iconic Trimurti + All Yatras Single-Column Solo Stack */}
+        {/* Iconic Shiva / Vishnu / Devi + All Yatras Single-Column Solo Stack */}
         <div className="grid grid-cols-1 gap-4 sm:gap-6 max-w-3xl mx-auto w-full">
           {HOME_DEITY_THEMES.map((theme: DeityTheme) => {
             const isActive = hovered === theme.id;

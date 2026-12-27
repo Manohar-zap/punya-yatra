@@ -262,8 +262,8 @@ export const HOME_DEITY_THEMES: DeityTheme[] = [
     label: "Vishnu Yatras",
   },
   {
-    ...getTheme("brahma"),
-    label: "Brahma Yatras",
+    ...getTheme("shakti"),
+    label: "Devi Yatras",
   },
   {
     ...getTheme("all"),

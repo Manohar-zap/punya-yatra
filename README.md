@@ -11,7 +11,7 @@ Punya Yatra is a serverless, Hindu-inspired pilgrimage tracking web application 
 ## Core Experience
 
 ### Dynamic Deity-Inspired Themes
-On arrival, pilgrims select a sacred path (**Shiva Yatras**, **Vishnu Yatras**, **Brahma Yatras**, or **All Yatras**). The entire interface transforms dynamically across **10 curated themes** (`Shiva`, `Vishnu`, `Brahma`, `Shakti`, `Ganesha`, `Murugan`, `Ayyappa`, `Sacred Rivers`, `Navagraha`, and `All`) — updating color palettes, mantras, gradients, typography accents, and shareable badge art.
+On arrival, pilgrims select a sacred path (**Shiva Yatras**, **Vishnu Yatras**, **Devi Yatras**, or **All Yatras**). The entire interface transforms dynamically across **10 curated themes** (`Shiva`, `Vishnu`, `Brahma`, `Shakti`, `Ganesha`, `Murugan`, `Ayyappa`, `Sacred Rivers`, `Navagraha`, and `All`) — updating color palettes, mantras, gradients, typography accents, and shareable badge art.
 
 ### 44 Sacred Circuits & 700+ Shrines
 - **Classic Major All-India Lists (7):** `12 Jyotirlingas`, `Shakti Peethas` *(unified Adi + 18 Maha + 51 Shakti Peethas)*, `Char Dham`, `Chota Char Dham`, `Sapta Puri`, `Kumbh Mela Cities`, `Pancha Sarovar`
