@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Circle,
   Copy,
+  DownloadCloud,
   ExternalLink,
   List,
   Lock,
@@ -21,6 +22,12 @@ import {
 import { DEITY_FILTERS } from "@/data/pilgrimages";
 import { SHARED_MAPS_LIST_URLS } from "@/data/sharedMapsLists";
 import { getCircuitHeritage } from "@/lib/catalog";
+import {
+  buildCircuitOfflinePack,
+  loadOfflinePacks,
+  removeOfflinePack,
+  saveOfflinePack,
+} from "@/lib/offlineYatra";
 import { CIRCUIT_SCOPE_NOTES } from "@/lib/trust";
 import type {
   DeityCategory,
@@ -79,9 +86,32 @@ export function GroupDetailModal({
   };
   const [copiedList, setCopiedList] = useState(false);
   const [showHeritage, setShowHeritage] = useState(false);
+  const [isSavedOffline, setIsSavedOffline] = useState(() =>
+    loadOfflinePacks().some((p) => p.packId === `circuit:${group.id}`)
+  );
+  const [offlineBusy, setOfflineBusy] = useState(false);
   const sharedListUrl = SHARED_MAPS_LIST_URLS[group.id] ?? null;
   const heritage = useMemo(() => getCircuitHeritage(group.id), [group.id]);
   const todayStr = new Date().toISOString().slice(0, 10);
+
+  const handleToggleOffline = async () => {
+    setOfflineBusy(true);
+    try {
+      const packId = `circuit:${group.id}`;
+      if (isSavedOffline) {
+        await removeOfflinePack(packId);
+        setIsSavedOffline(false);
+      } else {
+        const pack = buildCircuitOfflinePack(group.id);
+        if (pack) {
+          const { ok } = await saveOfflinePack(pack);
+          if (ok) setIsSavedOffline(true);
+        }
+      }
+    } finally {
+      setOfflineBusy(false);
+    }
+  };
 
   const handleCopyAllLocations = async () => {
     const lines = group.sites.map(
@@ -247,6 +277,34 @@ export function GroupDetailModal({
                   Save List
                 </a>
               )}
+
+              <button
+                type="button"
+                disabled={offlineBusy}
+                onClick={handleToggleOffline}
+                title={
+                  isSavedOffline
+                    ? "Saved for offline access — click to remove"
+                    : "Download this circuit for offline access"
+                }
+                aria-label={
+                  isSavedOffline
+                    ? "Remove circuit from offline storage"
+                    : "Save circuit for offline access"
+                }
+                className={`inline-flex items-center justify-center gap-1.5 rounded-2xl px-3 py-2.5 text-xs sm:text-sm font-bold shrink-0 transition cursor-pointer whitespace-nowrap border disabled:opacity-60 ${
+                  isSavedOffline
+                    ? "bg-emerald-500/20 border-emerald-400/45 text-emerald-200 hover:bg-emerald-500/30"
+                    : "bg-white/10 border-white/25 text-white hover:bg-white/20"
+                }`}
+              >
+                {isSavedOffline ? (
+                  <Check className="w-4 h-4 shrink-0" />
+                ) : (
+                  <DownloadCloud className="w-4 h-4 shrink-0" />
+                )}
+                {isSavedOffline ? "Offline Ready" : "Save Offline"}
+              </button>
 
               <button
                 onClick={() => onOpenBadge(group)}

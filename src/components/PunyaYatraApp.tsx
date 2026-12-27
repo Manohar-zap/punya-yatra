@@ -5,12 +5,14 @@ import Link from "next/link";
 import { useUser } from "@clerk/nextjs";
 import {
   Award,
+  CalendarDays,
   CheckCircle2,
   ChevronRight,
   Cloud,
   CloudOff,
   Compass,
   Crown,
+  DownloadCloud,
   ExternalLink,
   Flame,
   Loader2,
@@ -51,10 +53,21 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { DiscoveryView } from "@/components/DiscoveryView";
 import { YatraPlannerView } from "@/components/YatraPlannerView";
 import { ProgressDashboard } from "@/components/ProgressDashboard";
+import { FestivalCalendarView } from "@/components/FestivalCalendarView";
+import { OfflineYatraView } from "@/components/OfflineYatraView";
 import { countUniqueCanonicalVisited } from "@/lib/catalog";
+import { registerServiceWorker } from "@/lib/offlineYatra";
 import type { LeaderboardEntry } from "@/lib/leaderboard";
 
-type ActiveTab = "lists" | "discover" | "near" | "planner" | "badges" | "leaderboard";
+type ActiveTab =
+  | "lists"
+  | "discover"
+  | "near"
+  | "planner"
+  | "calendar"
+  | "offline"
+  | "badges"
+  | "leaderboard";
 
 export function PunyaYatraApp() {
   const { user, isSignedIn: clerkSignedIn } = useUser();
@@ -161,6 +174,9 @@ export function PunyaYatraApp() {
       setDeityFilter(loaded.selectedTheme);
       setShowPathSelector(false);
     }
+    // Register lightweight read-only offline Service Worker (non-fatal if unsupported)
+    registerServiceWorker();
+
     // Deep link to shared Yatra Planner itinerary if ?plan= is present
     try {
       if (new URLSearchParams(window.location.search).get("plan")) {
@@ -1208,6 +1224,8 @@ export function PunyaYatraApp() {
               { id: "discover", label: "Discover", icon: Search },
               { id: "near", label: "Near Me", icon: Compass },
               { id: "planner", label: "Plan Yatra", icon: Route },
+              { id: "calendar", label: "Festivals", icon: CalendarDays },
+              { id: "offline", label: "Offline", icon: DownloadCloud },
               { id: "badges", label: `My Badges (${unlockedBadgesCount})`, icon: Award },
               { id: "leaderboard", label: "Leaderboard", icon: Trophy },
             ] as const
@@ -1257,6 +1275,25 @@ export function PunyaYatraApp() {
             <LotusDivider label="Yatra Planner · Multi-Circuit Itinerary" />
             <YatraPlannerView
               userLocation={state.lastLocation ?? null}
+              onNotify={showToast}
+            />
+          </section>
+        )}
+
+        {/* Tab: Festival & Temple Calendar */}
+        {activeTab === "calendar" && (
+          <section className="max-w-5xl mx-auto">
+            <LotusDivider label="Festival & Temple Calendar · 2027 Guide" />
+            <FestivalCalendarView onOpenGroup={(id) => setSelectedGroupId(id)} />
+          </section>
+        )}
+
+        {/* Tab: Offline Yatra Mode */}
+        {activeTab === "offline" && (
+          <section className="max-w-5xl mx-auto">
+            <LotusDivider label="Offline Yatra Mode · Saved Guides & Maps" />
+            <OfflineYatraView
+              onOpenGroup={(id) => setSelectedGroupId(id)}
               onNotify={showToast}
             />
           </section>
