@@ -51,22 +51,27 @@ export function BadgeShareModal({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [format, setFormat] = useState<BadgeFormat>("story");
   const unverifiedCount = Math.max(0, completedCount - verifiedCount);
-  const isSemiVerified = verifiedCount >= 1 && unverifiedCount >= 1;
-  const [tier, setTier] = useState<BadgeTier>(() =>
-    verifiedCount >= 1 ? "gold" : completedCount >= 1 ? "silver" : "gold"
-  );
+  // Tier is automatically assigned — users cannot override it manually
+  const effectiveTier: BadgeTier =
+    verifiedCount >= 1 && unverifiedCount >= 1
+      ? "mixed"
+      : verifiedCount >= 1
+      ? "gold"
+      : completedCount >= 1
+      ? "silver"
+      : "gold";
   const [copied, setCopied] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [shareNote, setShareNote] = useState<string | null>(null);
 
-  const effectiveTier: BadgeTier =
-    verifiedCount === 0 && unverifiedCount > 0 ? "silver" : tier;
   const isSilver = effectiveTier === "silver";
-  const displayCount = isSilver ? completedCount : verifiedCount;
-  const activeCompletedDate = isSilver
-    ? silverCompletedDate ?? completedDate
-    : completedDate;
+  const isMixed = effectiveTier === "mixed";
+  const displayCount = completedCount;
+  const activeCompletedDate =
+    effectiveTier === "gold"
+      ? completedDate
+      : silverCompletedDate ?? completedDate;
   const isUnlocked = displayCount >= totalCount && totalCount > 0;
   const canShare = isSignedIn && displayCount >= 1;
 
@@ -78,15 +83,11 @@ export function BadgeShareModal({
   }).toString();
   const shareUrl = `https://punya-yatra-alpha.vercel.app/share/${group.id}?${shareQuery}`;
 
-  const tierWord = isSilver ? "Silver (self-logged)" : "Gold (GPS-verified)";
+  const tierTitle = isMixed ? "Gold–Silver" : isSilver ? "Silver" : "Gold";
   const caption = isUnlocked
-    ? isSilver
-      ? `🙏 Honoring my ${group.title} (${group.sanskritTitle}) journey — ${displayCount}/${totalCount} sacred sites logged (${tierWord}) on Punya Yatra ✨\n\n${shareUrl}\n\n#PunyaYatra #${group.title.replace(/[^a-zA-Z0-9]/g, "")} #HinduPilgrimage #BharatDarshan #SanatanaDharma #SacredIndia`
-      : `🙏 Blessed to complete the ${group.title} (${group.sanskritTitle}) pilgrimage — ${displayCount}/${totalCount} GPS-verified sacred sites! Earned the Gold "${group.badgeTitle}" (${group.badgeSanskrit}) badge on Punya Yatra ✨\n\n${shareUrl}\n\n#PunyaYatra #${group.title.replace(/[^a-zA-Z0-9]/g, "")} #HinduPilgrimage #BharatDarshan #SanatanaDharma #SacredIndia`
+    ? `🙏 Blessed to complete the ${group.title} (${group.sanskritTitle}) pilgrimage — ${displayCount}/${totalCount} sacred sites! Earned the ${tierTitle} "${group.badgeTitle}" (${group.badgeSanskrit}) seal on Punya Yatra ✨\n\n${shareUrl}\n\n#PunyaYatra #${group.title.replace(/[^a-zA-Z0-9]/g, "")} #HinduPilgrimage #BharatDarshan #SanatanaDharma #SacredIndia`
     : displayCount >= 1
-    ? `🙏 On my sacred ${group.title} (${group.sanskritTitle}) journey — ${displayCount}/${totalCount} ${
-        isSilver ? "logged visit" : "GPS-verified shrine"
-      }${displayCount === 1 ? "" : "s"} (${tierWord}) on Punya Yatra! Next goal: "${group.badgeTitle}" ✨\n\n${shareUrl}\n\n#PunyaYatra #${group.title.replace(/[^a-zA-Z0-9]/g, "")} #BharatDarshan #PilgrimageJourney`
+    ? `🙏 On my sacred ${group.title} (${group.sanskritTitle}) journey — ${displayCount}/${totalCount} sacred shrine${displayCount === 1 ? "" : "s"} visited so far on Punya Yatra! Next goal: "${group.badgeTitle}" ✨\n\n${shareUrl}\n\n#PunyaYatra #${group.title.replace(/[^a-zA-Z0-9]/g, "")} #BharatDarshan #PilgrimageJourney`
     : `🙏 Planning my ${group.title} (${group.sanskritTitle}) pilgrimage on Punya Yatra! Goal: "${group.badgeTitle}" (${totalCount} sacred sites) ✨\n\n${shareUrl}\n\n#PunyaYatra #BharatDarshan #PilgrimageJourney`;
 
   useEffect(() => {
@@ -222,13 +223,13 @@ export function BadgeShareModal({
             <h2 className="font-display text-2xl sm:text-3xl text-gold-gradient leading-tight flex items-center gap-2">
               {isUnlocked ? (
                 <>
-                  <Sparkles className={`w-5 h-5 ${isSilver ? "text-slate-200" : "text-[#F6D776]"}`} />
-                  {group.badgeTitle} ({isSilver ? "Silver" : "Gold"})
+                  <Sparkles className={`w-5 h-5 ${isSilver || isMixed ? "text-slate-200" : "text-[#F6D776]"}`} />
+                  {group.badgeTitle}
                 </>
               ) : canShare ? (
                 <>
-                  <Sparkles className={`w-5 h-5 ${isSilver ? "text-slate-200" : "text-[#F6D776]"}`} />
-                  {group.badgeTitle} ({isSilver ? "Silver" : "Gold"} Milestone)
+                  <Sparkles className={`w-5 h-5 ${isSilver || isMixed ? "text-slate-200" : "text-[#F6D776]"}`} />
+                  {group.badgeTitle} (Milestone)
                 </>
               ) : (
                 <>
@@ -239,16 +240,10 @@ export function BadgeShareModal({
             </h2>
             <p className="text-xs sm:text-sm text-[#D7C2A3]">
               {isUnlocked
-                ? isSilver
-                  ? "Silver card unlocked! Counts all visits including self-logged dates."
-                  : "Gold card unlocked! 100% live GPS-verified sacred seal."
+                ? `Unlocked! Your ${tierTitle} seal is ready to share on Instagram Stories, Posts & WhatsApp.`
                 : canShare
-                ? isSilver
-                  ? `Silver milestone share unlocked (${displayCount}/${totalCount} logged${
-                      isSemiVerified ? ` • ${verifiedCount} GPS + ${unverifiedCount} self-logged` : ""
-                    }).`
-                  : `Gold milestone share unlocked (${displayCount}/${totalCount} GPS-verified)!`
-                : `Verify live GPS or log a past visit in ${group.title} to share your card.`}
+                ? `Milestone unlocked (${displayCount}/${totalCount} visited)! Your ${tierTitle} seal updates automatically as you complete shrines.`
+                : `Check in to at least 1 sacred site in ${group.title} to unlock sharing.`}
             </p>
           </div>
         </div>
@@ -268,46 +263,30 @@ export function BadgeShareModal({
 
           {/* Controls */}
           <div className="space-y-4">
-            <div>
-              <label className="block text-xs uppercase tracking-widest text-[#F6D776] mb-2">
-                Card Tier
-              </label>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setTier("gold")}
-                  disabled={verifiedCount === 0 && completedCount > 0}
-                  className={`rounded-xl px-3 py-2.5 text-xs sm:text-sm font-semibold border transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
-                    effectiveTier === "gold"
-                      ? "bg-[#D4AF37]/25 border-[#F6D776] text-[#FFF3C4]"
-                      : "bg-white/5 border-white/10 text-[#D7C2A3] hover:bg-white/10"
-                  }`}
-                >
-                  ✦ Gold ({verifiedCount}/{totalCount})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTier("silver")}
-                  className={`rounded-xl px-3 py-2.5 text-xs sm:text-sm font-semibold border transition cursor-pointer ${
-                    effectiveTier === "silver"
-                      ? "bg-slate-300/20 border-slate-200 text-slate-100"
-                      : "bg-white/5 border-white/10 text-[#D7C2A3] hover:bg-white/10"
-                  }`}
-                >
-                  ◇ Silver ({completedCount}/{totalCount})
-                </button>
-              </div>
-              <p className="mt-1.5 text-[11px] leading-relaxed text-[#D7C2A3]/85">
-                {isSemiVerified
-                  ? `Mixed visits detected: Gold counts only your ${verifiedCount} GPS check-in${
-                      verifiedCount === 1 ? "" : "s"
-                    } (locked dates). Silver counts all ${completedCount} visits (editable dates on self-logged ones).`
-                  : verifiedCount === 0 && unverifiedCount > 0
-                  ? "No live GPS check-ins yet — Silver card is active for your self-logged visits. Verify live GPS at any temple to unlock Gold."
-                  : effectiveTier === "gold"
-                  ? "Gold counts live GPS-verified check-ins only and ranks on the global leaderboard."
-                  : "Silver includes self-logged past/family visits whose dates you can edit."}
-              </p>
+            {/* Automatic non-selectable seal indicator */}
+            <div
+              className={`rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 ${
+                isMixed
+                  ? "bg-slate-200/10 border-2 border-[#D4AF37]/80"
+                  : isSilver
+                  ? "bg-slate-200/10 border border-slate-200/50"
+                  : "bg-[#D4AF37]/15 border border-[#F6D776]/60"
+              }`}
+            >
+              <span
+                className={`text-xs font-bold tracking-wider uppercase ${
+                  isSilver || isMixed ? "text-slate-100" : "text-[#FFF3C4]"
+                }`}
+              >
+                {isMixed
+                  ? "✦ Gold • Silver Seal"
+                  : isSilver
+                  ? "◇ Silver Seal"
+                  : "✦ Gold Seal"}
+              </span>
+              <span className="text-[11px] font-semibold text-[#D7C2A3]">
+                {displayCount}/{totalCount} visited
+              </span>
             </div>
 
             <div>
@@ -377,10 +356,10 @@ export function BadgeShareModal({
                   {sharing
                     ? "Preparing Share…"
                     : isUnlocked
-                    ? `Share ${isSilver ? "Silver" : "Gold"} Badge to Instagram`
+                    ? "Share Badge to Instagram"
                     : canShare
-                    ? `Share ${isSilver ? "Silver" : "Gold"} Journey Card`
-                    : "Verify or Log 1 Site to Share"}
+                    ? "Share Journey Card"
+                    : "Check In to 1 Site to Share"}
                 </button>
 
                 <button

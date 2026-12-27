@@ -47,11 +47,14 @@ export async function GET(
   const name = sanitizeName(sp.get("name"));
   const rawTheme = (sp.get("theme") ?? "all") as ThemeId;
   const theme = getTheme(VALID_THEMES.has(rawTheme) ? rawTheme : "all");
-  const isSilver = sp.get("tier") === "silver";
-  const frameHex = isSilver ? "#CBD5E1" : theme.canvasFrame;
-  const accentHex = isSilver ? "#E2E8F0" : theme.primary;
-  const barFrom = isSilver ? "#94A3B8" : theme.secondary;
-  const barTo = isSilver ? "#F1F5F9" : theme.primary;
+  const rawTier = sp.get("tier");
+  const isSilver = rawTier === "silver";
+  const isMixed = rawTier === "mixed";
+  const frameHex = isSilver ? "#CBD5E1" : "#D4AF37";
+  const innerFrameHex = isSilver || isMixed ? "#CBD5E1" : theme.canvasFrame;
+  const accentHex = isSilver ? "#E2E8F0" : isMixed ? "#F1F5F9" : theme.primary;
+  const barFrom = isSilver || isMixed ? "#94A3B8" : theme.secondary;
+  const barTo = isSilver || isMixed ? "#F1F5F9" : theme.primary;
 
   // Load local Kangra painting cleanly as base64 data URI (no network roundtrip)
   let artDataUri: string | null = null;
@@ -107,16 +110,27 @@ export async function GET(
           }}
         />
 
-        {/* Decorative frame (Gold vs Silver) */}
+        {/* Decorative frame — Gold outer + Silver inner for Mixed tier */}
         <div
           style={{
             position: "absolute",
-            inset: 22,
+            inset: 20,
             borderRadius: 24,
-            border: `2px solid ${frameHex}88`,
+            border: `${isMixed ? 5 : 2}px solid ${frameHex}`,
             display: "flex",
           }}
         />
+        {isMixed && (
+          <div
+            style={{
+              position: "absolute",
+              inset: 30,
+              borderRadius: 18,
+              border: `2px solid ${innerFrameHex}cc`,
+              display: "flex",
+            }}
+          />
+        )}
 
         {/* Left content column */}
         <div
@@ -172,9 +186,9 @@ export async function GET(
                 alignSelf: "flex-start",
                 padding: "6px 16px",
                 borderRadius: 999,
-                border: `1px solid ${frameHex}bb`,
+                border: `1px solid ${frameHex}cc`,
                 background: isUnlocked
-                  ? `${frameHex}33`
+                  ? `${innerFrameHex}2e`
                   : "rgba(0,0,0,0.45)",
                 fontSize: 15,
                 letterSpacing: 2,
@@ -185,13 +199,13 @@ export async function GET(
               }}
             >
               {isUnlocked
-                ? isSilver
-                  ? "◇ Silver Badge Unlocked"
-                  : "✦ Gold Badge Unlocked"
+                ? isMixed
+                  ? "✦ Gold • Silver Seal"
+                  : isSilver
+                  ? "◇ Silver Seal"
+                  : "✦ Gold Seal"
                 : done >= 1
-                ? isSilver
-                  ? "◇ Silver Yatra Milestone"
-                  : "✦ Gold Yatra Milestone"
+                ? "Pilgrimage Milestone"
                 : "Sacred Pilgrimage Circuit"}
             </div>
 
@@ -227,9 +241,7 @@ export async function GET(
               }}
             >
               {done >= 1
-                ? `${name} · ${done}/${total} ${
-                    isSilver ? "Self-Logged (Silver)" : "GPS-Verified (Gold)"
-                  } (${pct}%)`
+                ? `${name} · ${done}/${total} Sacred Sites (${pct}%)`
                 : `${total} Sacred Sites across Bharat`}
             </div>
 

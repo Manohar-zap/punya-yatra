@@ -740,6 +740,10 @@ export function PunyaYatraApp() {
               <span className="inline-flex items-center gap-1 rounded-full gold-shimmer px-2.5 py-1 text-[10px] font-extrabold text-[#111] shadow-lg">
                 <Sparkles className="w-3 h-3" /> GOLD
               </span>
+            ) : isUnlocked && verifiedDone > 0 ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-slate-200 border-2 border-[#D4AF37] px-2.5 py-1 text-[10px] font-extrabold text-[#0F172A] shadow-lg">
+                ✦ GOLD • SILVER
+              </span>
             ) : isUnlocked ? (
               <span className="inline-flex items-center gap-1 rounded-full bg-slate-200 px-2.5 py-1 text-[10px] font-extrabold text-[#0F172A] shadow-lg">
                 ◇ SILVER
@@ -1232,13 +1236,20 @@ export function PunyaYatraApp() {
                 ).length;
                 const total = group.sites.length;
                 const isGoldUnlocked = verifiedDone >= total && total > 0;
-                const isSilverUnlocked = done >= total && total > 0 && !isGoldUnlocked;
-                const isUnlocked = isGoldUnlocked || isSilverUnlocked;
+                const isMixedUnlocked =
+                  done >= total && total > 0 && verifiedDone > 0 && !isGoldUnlocked;
+                const isSilverUnlocked =
+                  done >= total && total > 0 && verifiedDone === 0;
+                const isUnlocked = isGoldUnlocked || isMixedUnlocked || isSilverUnlocked;
                 return (
                   <div
                     key={group.id}
                     className={`temple-card rounded-3xl p-5 text-center flex flex-col items-center justify-between ${
-                      isUnlocked ? "ring-2" : "opacity-92"
+                      isMixedUnlocked
+                        ? "border-2 border-[#D4AF37]"
+                        : isUnlocked
+                        ? "ring-2"
+                        : "opacity-92"
                     }`}
                   >
                     <div className="flex flex-col items-center">
@@ -1246,12 +1257,14 @@ export function PunyaYatraApp() {
                       <img
                         src={group.image}
                         alt={group.title}
-                        className={`w-24 h-24 rounded-full object-cover object-[50%_20%] mb-3 border-2 ${
+                        className={`w-24 h-24 rounded-full object-cover object-[50%_20%] mb-3 ${
                           isGoldUnlocked
-                            ? "border-amber-300 shadow-2xl"
+                            ? "border-2 border-amber-300 shadow-2xl"
+                            : isMixedUnlocked
+                            ? "border-[3px] border-[#D4AF37] ring-2 ring-inset ring-slate-200 shadow-2xl"
                             : isSilverUnlocked
-                            ? "border-slate-200 shadow-2xl"
-                            : "border-white/25 grayscale-[35%]"
+                            ? "border-2 border-slate-200 shadow-2xl"
+                            : "border-2 border-white/25 grayscale-[35%]"
                         }`}
                       />
 
@@ -1262,9 +1275,7 @@ export function PunyaYatraApp() {
                         {group.badgeTitle}
                       </h3>
                       <p className="text-xs mt-1" style={{ color: "var(--text-muted)" }}>
-                        {group.title} • {verifiedDone > 0 && done > verifiedDone
-                          ? `${verifiedDone}G + ${done - verifiedDone}S / ${total}`
-                          : `${done}/${total}`}
+                        {group.title} • {done}/{total}
                       </p>
                     </div>
 
@@ -1273,6 +1284,8 @@ export function PunyaYatraApp() {
                       className={`mt-4 w-full flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition cursor-pointer ${
                         isGoldUnlocked
                           ? "gold-shimmer text-[#111]"
+                          : isMixedUnlocked
+                          ? "bg-slate-200 border-2 border-[#D4AF37] text-[#0F172A]"
                           : isSilverUnlocked
                           ? "bg-slate-200 text-[#0F172A]"
                           : done >= 1
@@ -1283,22 +1296,22 @@ export function PunyaYatraApp() {
                       {isGoldUnlocked ? (
                         <>
                           <Share2 className="w-3.5 h-3.5" />
-                          Share Gold Badge
+                          Share Gold Seal
+                        </>
+                      ) : isMixedUnlocked ? (
+                        <>
+                          <Share2 className="w-3.5 h-3.5" />
+                          Share Gold • Silver Seal
                         </>
                       ) : isSilverUnlocked ? (
                         <>
                           <Share2 className="w-3.5 h-3.5" />
-                          Share Silver Badge
-                        </>
-                      ) : verifiedDone >= 1 ? (
-                        <>
-                          <Share2 className="w-3.5 h-3.5" />
-                          Share Gold / Silver ({done}/{total})
+                          Share Silver Seal
                         </>
                       ) : done >= 1 ? (
                         <>
                           <Share2 className="w-3.5 h-3.5" />
-                          Share Silver ({done}/{total})
+                          Share Milestone ({done}/{total})
                         </>
                       ) : (
                         <>

@@ -240,22 +240,22 @@ export function GroupDetailModal({
                 {isGoldUnlocked ? (
                   <>
                     <Sparkles className="w-4 h-4 shrink-0" />
-                    Share Gold Badge
+                    Share Gold Seal
+                  </>
+                ) : isUnlocked && verifiedCount > 0 ? (
+                  <>
+                    <Sparkles className="w-4 h-4 shrink-0" />
+                    Share Seal
                   </>
                 ) : isUnlocked ? (
                   <>
                     <Sparkles className="w-4 h-4 shrink-0" />
-                    Share Silver Badge
-                  </>
-                ) : verifiedCount >= 1 ? (
-                  <>
-                    <Award className="w-4 h-4 shrink-0" />
-                    Share Gold
+                    Share Silver Seal
                   </>
                 ) : completedCount >= 1 ? (
                   <>
                     <Award className="w-4 h-4 shrink-0" />
-                    Share Silver
+                    Share Milestone
                   </>
                 ) : (
                   <>

@@ -290,20 +290,20 @@ export function GpsVerifyModal({
           )}
         </div>
 
-        {/* Silver Tier Option: Log a past / unverified visit honestly with editable date */}
-        {state.status !== "success" && onLogUnverified && (
+        {/* Silver Tier Option: ONLY appears after live GPS check fails or user is outside 10 km */}
+        {(state.status === "too_far" || state.status === "error") && onLogUnverified && (
           <div className="mt-5 pt-4 border-t border-white/10 text-left">
             <div className="rounded-2xl bg-slate-200/5 border border-slate-300/25 p-3.5 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-xs font-bold text-slate-100 flex items-center gap-1.5">
-                  <span>◇</span> Log Past Visit (Silver • Unverified)
+                  <span>◇</span> Log Past Visit (Silver Seal)
                 </p>
                 <span className="text-[10px] uppercase tracking-wider text-slate-300/80">
                   Editable Date
                 </span>
               </div>
               <p className="text-[11px] leading-relaxed text-slate-300/85">
-                Already visited earlier? Save it honestly as a <strong>Silver</strong> entry with your real date. Gold badges & the leaderboard count live GPS check-ins only.
+                Already visited earlier? Save it honestly as a <strong>Silver</strong> entry with your real visit date.
               </p>
               <div className="flex flex-col sm:flex-row gap-2">
                 <label className="relative flex-1 flex items-center">

@@ -22,7 +22,7 @@ const VALID_THEMES = new Set<ThemeId>([
   "navagraha",
 ]);
 
-type BadgeTier = "gold" | "silver";
+type BadgeTier = "gold" | "silver" | "mixed";
 
 function sanitizeName(raw: string | undefined): string {
   if (!raw) return "Devoted Yatri";
@@ -41,7 +41,8 @@ function parseParams(
   const name = sanitizeName(sp.name);
   const rawTheme = (sp.theme ?? "all") as ThemeId;
   const themeId: ThemeId = VALID_THEMES.has(rawTheme) ? rawTheme : "all";
-  const tier: BadgeTier = sp.tier === "silver" ? "silver" : "gold";
+  const tier: BadgeTier =
+    sp.tier === "silver" ? "silver" : sp.tier === "mixed" ? "mixed" : "gold";
   return { done, name, themeId, tier };
 }
 
@@ -61,23 +62,19 @@ export async function generateMetadata({
   const { done, name, themeId, tier } = parseParams(total, sp);
   const pct = total > 0 ? Math.round((done / total) * 100) : 0;
   const isUnlocked = done >= total && total > 0;
-  const isSilver = tier === "silver";
-  const tierLabel = isSilver ? "Silver" : "Gold";
+  const tierLabel =
+    tier === "mixed" ? "Gold–Silver" : tier === "silver" ? "Silver" : "Gold";
 
   const title = isUnlocked
-    ? `${name} earned the ${tierLabel} "${group.badgeTitle}" badge — Punya Yatra`
+    ? `${name} earned the ${tierLabel} "${group.badgeTitle}" seal — Punya Yatra`
     : done >= 1
-    ? `${name}: ${done}/${total} ${tierLabel} in ${group.title} (${pct}%) — Punya Yatra`
+    ? `${name}: ${done}/${total} in ${group.title} (${pct}%) — Punya Yatra`
     : `${group.title} (${total} Sacred Sites) — Punya Yatra`;
 
   const description = isUnlocked
-    ? isSilver
-      ? `Logged all ${total} sacred sites of ${group.title} (${group.sanskritTitle}) on Punya Yatra (Silver self-logged journey)! Tap to start your own pilgrimage.`
-      : `Completed all ${total} GPS-verified shrines of ${group.title} (${group.sanskritTitle}) on Punya Yatra! Tap to start your own pilgrimage.`
+    ? `Completed all ${total} sacred sites of ${group.title} (${group.sanskritTitle}) on Punya Yatra! Tap to begin your own pilgrimage.`
     : done >= 1
-    ? `${done} of ${total} sacred sites ${
-        isSilver ? "logged (Silver)" : "GPS-verified (Gold)"
-      } on the ${group.title} pilgrimage. Tap to track your own yatra & earn shareable badges.`
+    ? `${done} of ${total} sacred sites visited on the ${group.title} pilgrimage. Tap to track your own yatra & earn shareable badges.`
     : group.description;
 
   const ogQuery = new URLSearchParams({
@@ -135,6 +132,7 @@ export default async function ShareBadgePage({
   const pct = total > 0 ? Math.round((done / total) * 100) : 0;
   const isUnlocked = done >= total && total > 0;
   const isSilver = tier === "silver";
+  const isMixed = tier === "mixed";
   const theme = getTheme(themeId);
   const mapsListUrl = SHARED_MAPS_LIST_URLS[group.id] ?? null;
 
@@ -146,7 +144,11 @@ export default async function ShareBadgePage({
         background: `radial-gradient(ellipse 85% 55% at 50% -10%, ${theme.glow}, transparent 65%), linear-gradient(180deg, ${theme.canvasBgTop} 0%, ${theme.canvasBgMid} 50%, ${theme.canvasBgBot} 100%)`,
       }}
     >
-      <div className="temple-card w-full max-w-xl rounded-3xl overflow-hidden shadow-2xl">
+      <div
+        className={`temple-card w-full max-w-xl rounded-3xl overflow-hidden shadow-2xl ${
+          isMixed ? "border-2 border-[#D4AF37]" : isSilver ? "border border-slate-300/60" : ""
+        }`}
+      >
         {/* Full-bleed 16:9 Kangra painting */}
         <div className="relative aspect-[16/9] w-full overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -188,20 +190,32 @@ export default async function ShareBadgePage({
             <div
               className="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-xs font-bold uppercase tracking-wider"
               style={{
-                borderColor: isSilver ? "rgba(226,232,240,0.7)" : `${theme.canvasFrame}88`,
-                color: isSilver ? "#F1F5F9" : theme.primary,
-                background: isSilver ? "rgba(148,163,184,0.18)" : "rgba(0,0,0,0.35)",
+                borderColor: isMixed
+                  ? "rgba(212,175,55,0.9)"
+                  : isSilver
+                  ? "rgba(226,232,240,0.7)"
+                  : `${theme.canvasFrame}88`,
+                color: isSilver || isMixed ? "#F1F5F9" : theme.primary,
+                background: isSilver || isMixed ? "rgba(148,163,184,0.18)" : "rgba(0,0,0,0.35)",
               }}
             >
               {isUnlocked ? (
                 <>
                   <Sparkles className="w-3.5 h-3.5" />
-                  {isSilver ? "◇ Silver Badge Unlocked" : "✦ Gold Badge Unlocked"}
+                  {isMixed
+                    ? "✦ Gold • Silver Seal"
+                    : isSilver
+                    ? "◇ Silver Seal"
+                    : "✦ Gold Seal"}
                 </>
               ) : done >= 1 ? (
                 <>
                   <Award className="w-3.5 h-3.5" />
-                  {isSilver ? "◇ Silver Yatra Milestone" : "✦ Gold Yatra Milestone"}
+                  {isMixed
+                    ? "✦ Gold • Silver Milestone"
+                    : isSilver
+                    ? "◇ Silver Milestone"
+                    : "✦ Gold Milestone"}
                 </>
               ) : (
                 <>
@@ -216,9 +230,7 @@ export default async function ShareBadgePage({
             </h2>
             <p className="text-xs sm:text-sm" style={{ color: "var(--text-muted)" }}>
               {done >= 1
-                ? `${done} of ${total} sacred sites ${
-                    isSilver ? "logged (Silver)" : "GPS-verified (Gold)"
-                  } in ${group.title} (${pct}%)`
+                ? `${done} of ${total} sacred sites visited in ${group.title} (${pct}%)`
                 : group.description}
             </p>
           </div>
@@ -230,7 +242,7 @@ export default async function ShareBadgePage({
                 className="h-full rounded-full"
                 style={{
                   width: `${Math.max(done >= 1 ? 5 : 0, pct)}%`,
-                  background: isSilver
+                  background: isSilver || isMixed
                     ? "linear-gradient(90deg, #94A3B8, #F1F5F9)"
                     : `linear-gradient(90deg, ${theme.secondary}, ${theme.primary})`,
                 }}

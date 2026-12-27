@@ -2,7 +2,7 @@ import type { PilgrimageGroup } from "@/types/pilgrimage";
 import { getTheme, type ThemeId } from "@/lib/themes";
 
 export type BadgeFormat = "story" | "square";
-export type BadgeTier = "gold" | "silver";
+export type BadgeTier = "gold" | "silver" | "mixed";
 
 function loadImage(src: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
@@ -160,9 +160,18 @@ export async function renderBadgeCanvas(
     themeId = "all",
   } = params;
   const activeTheme = getTheme(themeId);
-  const isSilver = tier === "silver";
-  const displayCount = isSilver ? completedCount : verifiedCount;
-  const unverifiedCount = Math.max(0, completedCount - verifiedCount);
+  const resolvedTier: BadgeTier =
+    tier ??
+    (verifiedCount > 0 && completedCount > verifiedCount
+      ? "mixed"
+      : verifiedCount > 0
+      ? "gold"
+      : completedCount > 0
+      ? "silver"
+      : "gold");
+  const isSilver = resolvedTier === "silver";
+  const isMixed = resolvedTier === "mixed";
+  const displayCount = resolvedTier === "gold" ? verifiedCount : completedCount;
   const isStory = format === "story";
   const W = 1080;
   const H = isStory ? 1920 : 1080;
@@ -174,13 +183,20 @@ export async function renderBadgeCanvas(
 
   const isUnlocked = displayCount >= totalCount && totalCount > 0;
 
-  // Metallic palette — Royal Gold (GPS-verified) vs Brushed Sterling Silver (self-logged / unverified)
-  const metalPrimary = isSilver ? "#F1F5F9" : "#FFF1C2";
-  const metalMid = isSilver ? "#CBD5E1" : "#D4AF37";
-  const metalDeep = isSilver ? "#64748B" : "#B45309";
-  const frameColor = isSilver ? "#CBD5E1" : activeTheme.canvasFrame;
-  const accentText = isSilver ? "#E2E8F0" : activeTheme.primary;
-  const labelAccent = isSilver ? "#94A3B8" : activeTheme.canvasAccent;
+  // Metallic palettes:
+  // - Gold: royal gold outer & inner
+  // - Mixed (both verified & past visits): ROYAL GOLD outer border/bezel + STERLING SILVER inner
+  // - Silver: sterling silver outer & inner
+  const outerPrimary = isSilver ? "#F1F5F9" : "#FFF1C2";
+  const outerMid = isSilver ? "#CBD5E1" : "#D4AF37";
+  const outerDeep = isSilver ? "#64748B" : "#B45309";
+  const innerPrimary = isSilver || isMixed ? "#F8FAFC" : "#FFF1C2";
+  const innerMid = isSilver || isMixed ? "#CBD5E1" : "#D4AF37";
+  const innerDeep = isSilver || isMixed ? "#64748B" : "#B45309";
+  const outerFrameColor = isSilver ? "#CBD5E1" : isMixed ? "#D4AF37" : activeTheme.canvasFrame;
+  const innerFrameColor = isSilver || isMixed ? "#CBD5E1" : activeTheme.canvasFrame;
+  const accentText = isSilver ? "#E2E8F0" : isMixed ? "#F1F5F9" : activeTheme.primary;
+  const labelAccent = isSilver || isMixed ? "#CBD5E1" : activeTheme.canvasAccent;
 
   try {
     await document.fonts?.ready;
@@ -244,54 +260,61 @@ export async function renderBadgeCanvas(
     W / 2,
     sealY,
     isStory ? 445 : 310,
-    isSilver ? "rgba(203, 213, 225, 0.22)" : "rgba(246, 215, 118, 0.22)"
+    isSilver || isMixed ? "rgba(203, 213, 225, 0.22)" : "rgba(246, 215, 118, 0.22)"
   );
 
-  // Double temple frame (Gold vs Brushed Silver)
+  // Double temple frame — for Mixed: Gold outer frame, Sterling Silver inner frame!
   const pad = isStory ? 54 : 40;
-  ctx.strokeStyle = frameColor;
-  ctx.lineWidth = 4;
+  ctx.strokeStyle = outerFrameColor;
+  ctx.lineWidth = isMixed ? 6 : 4;
   ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
 
-  ctx.strokeStyle = frameColor + "70";
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = isMixed ? innerFrameColor + "CC" : innerFrameColor + "70";
+  ctx.lineWidth = isMixed ? 3 : 2;
   ctx.strokeRect(pad + 18, pad + 18, W - (pad + 18) * 2, H - (pad + 18) * 2);
 
   const cSize = isStory ? 74 : 56;
-  drawCornerFlourish(ctx, pad + 8, pad + 8, 1, 1, cSize, accentText);
-  drawCornerFlourish(ctx, W - pad - 8, pad + 8, -1, 1, cSize, accentText);
-  drawCornerFlourish(ctx, pad + 8, H - pad - 8, 1, -1, cSize, accentText);
-  drawCornerFlourish(ctx, W - pad - 8, H - pad - 8, -1, -1, cSize, accentText);
+  const flourishColor = isSilver ? "#E2E8F0" : isMixed ? "#F6D776" : activeTheme.primary;
+  drawCornerFlourish(ctx, pad + 8, pad + 8, 1, 1, cSize, flourishColor);
+  drawCornerFlourish(ctx, W - pad - 8, pad + 8, -1, 1, cSize, flourishColor);
+  drawCornerFlourish(ctx, pad + 8, H - pad - 8, 1, -1, cSize, flourishColor);
+  drawCornerFlourish(ctx, W - pad - 8, H - pad - 8, -1, -1, cSize, flourishColor);
 
   ctx.textAlign = "center";
 
   // Top Header — Sacred invocation from deity theme
-  ctx.fillStyle = accentText;
+  ctx.fillStyle = isSilver ? "#E2E8F0" : isMixed ? "#F6D776" : activeTheme.primary;
   ctx.font = `600 ${isStory ? 34 : 24}px ${sanskritFont}`;
   ctx.fillText(activeTheme.canvasMantra, W / 2, isStory ? 170 : 106);
 
-  // Tier verification pill (Gold GPS-Verified vs Silver Self-Logged)
-  const tierLabel = isSilver
-    ? "◇  SILVER  •  SELF-LOGGED VISIT"
-    : "✦  GOLD  •  GPS VERIFIED";
+  // Refined tier emblem pill (short, dignified — no clunky technical words!)
+  const tierLabel = isMixed
+    ? "✦  GOLD  •  SILVER"
+    : isSilver
+    ? "◇  SILVER SEAL"
+    : "✦  GOLD SEAL";
   ctx.font = `700 ${isStory ? 22 : 16}px ${bodyFont}`;
-  const tPillW = Math.min(W - 220, ctx.measureText(tierLabel).width + 54);
+  const tPillW = Math.min(W - 220, ctx.measureText(tierLabel).width + 58);
   const tPillH = isStory ? 46 : 34;
   const tPillY = isStory ? 198 : 124;
 
   ctx.fillStyle = isSilver
     ? "rgba(203, 213, 225, 0.16)"
+    : isMixed
+    ? "rgba(203, 213, 225, 0.18)"
     : "rgba(212, 175, 55, 0.22)";
   ctx.strokeStyle = isSilver
     ? "rgba(226, 232, 240, 0.72)"
+    : isMixed
+    ? "rgba(246, 215, 118, 0.90)"
     : "rgba(246, 215, 118, 0.85)";
-  ctx.lineWidth = 2;
+  ctx.lineWidth = isMixed ? 2.5 : 2;
   ctx.beginPath();
   ctx.roundRect(W / 2 - tPillW / 2, tPillY, tPillW, tPillH, 999);
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = isSilver ? "#F1F5F9" : "#FFF3C4";
+  ctx.fillStyle = isSilver || isMixed ? "#F8FAFC" : "#FFF3C4";
   ctx.fillText(tierLabel, W / 2, tPillY + tPillH * 0.66);
 
   ctx.fillStyle = labelAccent;
@@ -299,13 +322,11 @@ export async function renderBadgeCanvas(
   ctx.letterSpacing = "4px";
   ctx.fillText(
     isUnlocked
-      ? isSilver
-        ? "SILVER JOURNEY COMPLETED"
+      ? isSilver || isMixed
+        ? "SACRED JOURNEY COMPLETED"
         : "SACRED ACHIEVEMENT UNLOCKED"
       : displayCount >= 1
-      ? isSilver
-        ? "SILVER YATRA MILESTONE"
-        : "GOLD YATRA MILESTONE"
+      ? "PILGRIMAGE MILESTONE"
       : "PILGRIMAGE IN PROGRESS",
     W / 2,
     isStory ? 284 : 186
@@ -321,24 +342,24 @@ export async function renderBadgeCanvas(
     sealY,
     sealR * 1.48
   );
-  halo.addColorStop(0, (isSilver ? "#94A3B8" : group.accent) + "88");
-  halo.addColorStop(0.55, (isSilver ? "#334155" : group.accentSecondary) + "50");
+  halo.addColorStop(0, (isSilver || isMixed ? "#CBD5E1" : group.accent) + "80");
+  halo.addColorStop(0.55, (isSilver || isMixed ? "#475569" : group.accentSecondary) + "48");
   halo.addColorStop(1, "transparent");
   ctx.fillStyle = halo;
   ctx.beginPath();
   ctx.arc(W / 2, sealY, sealR * 1.48, 0, Math.PI * 2);
   ctx.fill();
 
-  // Metallic outer ring bezel (Gold vs Sterling Silver)
+  // Outer metallic ring bezel (Gold for Gold & Mixed; Sterling Silver for Silver)
   const sealGrad = ctx.createLinearGradient(
     W / 2 - sealR,
     sealY - sealR,
     W / 2 + sealR,
     sealY + sealR
   );
-  sealGrad.addColorStop(0, metalPrimary);
-  sealGrad.addColorStop(0.45, metalMid);
-  sealGrad.addColorStop(1, metalDeep);
+  sealGrad.addColorStop(0, outerPrimary);
+  sealGrad.addColorStop(0.45, outerMid);
+  sealGrad.addColorStop(1, outerDeep);
 
   ctx.save();
   ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
@@ -350,8 +371,25 @@ export async function renderBadgeCanvas(
   ctx.fill();
   ctx.restore();
 
+  // For Mixed tier, draw a crisp brushed Sterling Silver inner bezel band inside the Gold outer border!
+  const innerR = isMixed ? sealR - 22 : sealR - 14;
+  if (isMixed) {
+    const innerRingGrad = ctx.createLinearGradient(
+      W / 2 - (sealR - 11),
+      sealY - (sealR - 11),
+      W / 2 + (sealR - 11),
+      sealY + (sealR - 11)
+    );
+    innerRingGrad.addColorStop(0, innerPrimary);
+    innerRingGrad.addColorStop(0.5, innerMid);
+    innerRingGrad.addColorStop(1, innerDeep);
+    ctx.fillStyle = innerRingGrad;
+    ctx.beginPath();
+    ctx.arc(W / 2, sealY, sealR - 11, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
   // Clip square-cropped focal center (face / main deity) cleanly inside the circle — NEVER squished!
-  const innerR = sealR - 14;
   ctx.save();
   ctx.beginPath();
   ctx.arc(W / 2, sealY, innerR, 0, Math.PI * 2);
@@ -421,9 +459,9 @@ export async function renderBadgeCanvas(
   ctx.font = `400 ${isStory ? 44 : 30}px ${sanskritFont}`;
   ctx.fillText(group.badgeSanskrit, W / 2, titleY);
 
-  // Badge Title
+  // Badge Title (Silver gradient for Silver & Mixed interior; Gold gradient for Gold)
   const headlineGrad = ctx.createLinearGradient(W / 2 - 340, 0, W / 2 + 340, 0);
-  if (isSilver) {
+  if (isSilver || isMixed) {
     headlineGrad.addColorStop(0, "#FFFFFF");
     headlineGrad.addColorStop(0.5, "#E2E8F0");
     headlineGrad.addColorStop(1, "#94A3B8");
@@ -436,19 +474,20 @@ export async function renderBadgeCanvas(
   ctx.font = `400 ${isStory ? 82 : 58}px ${displayFont}`;
   ctx.fillText(group.badgeTitle, W / 2, titleY + (isStory ? 92 : 64));
 
-  // Group name pill
+  // Clean group name pill — no clunky "VERIFIED" or "LOGGED" labels!
   const pillY = titleY + (isStory ? 136 : 94);
-  const pillText = `${group.title.toUpperCase()}  •  ${displayCount} / ${totalCount} ${
-    isSilver ? "LOGGED" : "VERIFIED"
-  }`;
+  const pillText = `${group.title.toUpperCase()}  •  ${displayCount} / ${totalCount}`;
   ctx.font = `700 ${isStory ? 25 : 18}px ${bodyFont}`;
   const pillW = Math.min(W - 180, ctx.measureText(pillText).width + 62);
   const pillH = isStory ? 58 : 44;
 
-  ctx.fillStyle = isSilver
-    ? "rgba(203, 213, 225, 0.14)"
-    : "rgba(212, 175, 55, 0.16)";
-  ctx.strokeStyle = isSilver
+  ctx.fillStyle =
+    isSilver || isMixed
+      ? "rgba(203, 213, 225, 0.14)"
+      : "rgba(212, 175, 55, 0.16)";
+  ctx.strokeStyle = isMixed
+    ? "rgba(246, 215, 118, 0.78)"
+    : isSilver
     ? "rgba(226, 232, 240, 0.65)"
     : "rgba(246, 215, 118, 0.65)";
   ctx.lineWidth = 2;
@@ -457,26 +496,21 @@ export async function renderBadgeCanvas(
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = isSilver ? "#F8FAFC" : "#FDF4DF";
+  ctx.fillStyle = isSilver || isMixed ? "#F8FAFC" : "#FDF4DF";
   ctx.fillText(pillText, W / 2, pillY + pillH * 0.64);
 
-  // Subtitle description — clear about Gold GPS vs Silver Self-Logged / Semi-Verified!
+  // Clean, devotional subtitle — zero awkward "verified / unverified" copy!
   const remaining = Math.max(0, totalCount - displayCount);
   const subtitleText = isUnlocked
-    ? isSilver
-      ? `${group.badgeSubtitle} (self-logged dates)`
-      : group.badgeSubtitle
-    : isSilver && verifiedCount > 0 && unverifiedCount > 0
-    ? `${verifiedCount} GPS-verified + ${unverifiedCount} self-logged — ${remaining} left to finish`
-    : isSilver
-    ? `${displayCount} of ${totalCount} self-logged visits — verify live GPS at temples for Gold`
-    : `${displayCount} of ${totalCount} GPS-verified site${
-        totalCount === 1 ? "" : "s"
-      } — visit ${remaining} more to unlock Gold`;
+    ? group.badgeSubtitle
+    : displayCount >= 1
+    ? `${displayCount} of ${totalCount} sacred sites visited — ${remaining} more to complete this yatra`
+    : `${totalCount} sacred site${totalCount === 1 ? "" : "s"} await on this pilgrimage`;
 
-  ctx.fillStyle = isSilver
-    ? "rgba(241, 245, 249, 0.88)"
-    : "rgba(253, 244, 223, 0.88)";
+  ctx.fillStyle =
+    isSilver || isMixed
+      ? "rgba(241, 245, 249, 0.88)"
+      : "rgba(253, 244, 223, 0.88)";
   ctx.font = `400 ${isStory ? 31 : 22}px ${bodyFont}`;
   wrapText(
     ctx,
@@ -489,9 +523,10 @@ export async function renderBadgeCanvas(
 
   // Pilgrim award block
   const awardY = isStory ? 1515 : 886;
-  ctx.fillStyle = isSilver
-    ? "rgba(226, 232, 240, 0.72)"
-    : "rgba(246, 215, 118, 0.72)";
+  ctx.fillStyle =
+    isSilver || isMixed
+      ? "rgba(226, 232, 240, 0.72)"
+      : "rgba(246, 215, 118, 0.72)";
   ctx.font = `600 ${isStory ? 24 : 18}px ${bodyFont}`;
   ctx.fillText(isUnlocked ? "AWARDED TO" : "PILGRIM", W / 2, awardY);
 
@@ -505,31 +540,26 @@ export async function renderBadgeCanvas(
     isUnlocked
       ? completedDate
         ? `Completed on ${completedDate}`
-        : isSilver
-        ? "Silver Journey Complete"
-        : "Gold Badge Unlocked"
+        : "Sacred Seal Earned"
       : displayCount >= 1
-      ? `${isSilver ? "Silver Milestone" : "Gold Milestone"} • ${Math.round(
-          (displayCount / Math.max(1, totalCount)) * 100
-        )}% Complete`
+      ? `${Math.round((displayCount / Math.max(1, totalCount)) * 100)}% Journey Complete`
       : `Locked Preview • 0% Complete`,
     W / 2,
     awardY + (isStory ? 112 : 80)
   );
 
-  // Footer watermark
-  ctx.fillStyle = accentText;
+  // Footer watermark — pure & timeless
+  ctx.fillStyle = isSilver ? "#E2E8F0" : isMixed ? "#F6D776" : activeTheme.primary;
   ctx.font = `400 ${isStory ? 34 : 24}px ${displayFont}`;
   ctx.fillText("पुण्य यात्रा  •  Punya Yatra", W / 2, H - (isStory ? 135 : 88));
 
-  ctx.fillStyle = isSilver
-    ? "rgba(203, 213, 225, 0.65)"
-    : "rgba(215, 194, 163, 0.65)";
+  ctx.fillStyle =
+    isSilver || isMixed
+      ? "rgba(203, 213, 225, 0.65)"
+      : "rgba(215, 194, 163, 0.65)";
   ctx.font = `500 ${isStory ? 20 : 15}px ${bodyFont}`;
   ctx.fillText(
-    isSilver
-      ? "Silver: Self-Logged • Verify Live GPS for Gold"
-      : "Gold: Live GPS Verified Pilgrimage Seal",
+    "Sacred Pilgrimages of Bharat",
     W / 2,
     H - (isStory ? 96 : 62)
   );
