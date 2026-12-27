@@ -38,6 +38,8 @@ interface GroupDetailModalProps {
   onToggleVisit: (site: SacredSite, verifiedByGps?: boolean) => void;
   onUpdateNote: (siteId: string, note: string) => void;
   onUpdateVisitDate?: (siteId: string, dateIso: string) => void;
+  showAllLocations?: boolean;
+  onShowAllLocationsChange?: (show: boolean) => void;
   onOpenBadge: (group: PilgrimageGroup) => void;
   onClose: () => void;
 }
@@ -51,6 +53,8 @@ export function GroupDetailModal({
   onToggleVisit,
   onUpdateNote,
   onUpdateVisitDate,
+  showAllLocations: controlledShowAll,
+  onShowAllLocationsChange,
   onOpenBadge,
   onClose,
 }: GroupDetailModalProps) {
@@ -60,7 +64,16 @@ export function GroupDetailModal({
   const [deityFilter, setDeityFilter] = useState<"all" | DeityCategory>("all");
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [editingDateId, setEditingDateId] = useState<string | null>(null);
-  const [showAllLocations, setShowAllLocations] = useState(false);
+  const [internalShowAll, setInternalShowAll] = useState(false);
+  const showAllLocations = controlledShowAll ?? internalShowAll;
+  const setShowAllLocations = (next: boolean | ((v: boolean) => boolean)) => {
+    const value = typeof next === "function" ? next(showAllLocations) : next;
+    if (onShowAllLocationsChange) {
+      onShowAllLocationsChange(value);
+    } else {
+      setInternalShowAll(value);
+    }
+  };
   const [copiedList, setCopiedList] = useState(false);
   const sharedListUrl = SHARED_MAPS_LIST_URLS[group.id] ?? null;
   const todayStr = new Date().toISOString().slice(0, 10);

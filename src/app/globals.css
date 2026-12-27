@@ -345,6 +345,11 @@ body {
 }
 
 html,
+body {
+  overscroll-behavior-x: none;
+}
+
+html,
 body,
 * {
   scrollbar-width: none;

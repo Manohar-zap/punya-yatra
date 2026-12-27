@@ -67,6 +67,7 @@ export function PunyaYatraApp() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("lists");
   const [deityFilter, setDeityFilter] = useState<ThemeId>("all");
   const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
+  const [groupShowAllLocations, setGroupShowAllLocations] = useState(false);
   const [badgeGroup, setBadgeGroup] = useState<PilgrimageGroup | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authReason, setAuthReason] = useState<string | null>(null);
@@ -238,26 +239,135 @@ export function PunyaYatraApp() {
     };
   }, [state, hydrated, isSignedIn, userKey]);
 
-  // Close modals cleanly with Escape key
+  // Reset internal sub-view when switching or closing group modal
+  useEffect(() => {
+    if (!selectedGroupId) setGroupShowAllLocations(false);
+  }, [selectedGroupId]);
+
+  // Unified stack depth so browser Back / Android & iOS edge swipe-back
+  // steps cleanly through open modals, sub-views, path selector, and tabs
+  // instead of immediately exiting the site!
+  const navDepth = useMemo(() => {
+    let d = 0;
+    if (activeTab !== "lists") d += 1;
+    if (hydrated && showPathSelector && state.selectedTheme) d += 1;
+    if (selectedGroupId) d += 1;
+    if (selectedGroupId && groupShowAllLocations) d += 1;
+    if (badgeGroup) d += 1;
+    if (authModalOpen) d += 1;
+    if (verifySite) d += 1;
+    return d;
+  }, [
+    activeTab,
+    hydrated,
+    showPathSelector,
+    state.selectedTheme,
+    selectedGroupId,
+    groupShowAllLocations,
+    badgeGroup,
+    authModalOpen,
+    verifySite,
+  ]);
+
+  const closeTopLayer = useCallback(() => {
+    if (verifySite) {
+      setVerifySite(null);
+    } else if (authModalOpen) {
+      setAuthModalOpen(false);
+      setAuthReason(null);
+    } else if (badgeGroup) {
+      setBadgeGroup(null);
+    } else if (selectedGroupId && groupShowAllLocations) {
+      setGroupShowAllLocations(false);
+    } else if (selectedGroupId) {
+      setSelectedGroupId(null);
+    } else if (showPathSelector && state.selectedTheme) {
+      setShowPathSelector(false);
+    } else if (activeTab !== "lists") {
+      setActiveTab("lists");
+    }
+  }, [
+    verifySite,
+    authModalOpen,
+    badgeGroup,
+    selectedGroupId,
+    groupShowAllLocations,
+    showPathSelector,
+    state.selectedTheme,
+    activeTab,
+  ]);
+
+  const closeTopLayerRef = useRef(closeTopLayer);
+  closeTopLayerRef.current = closeTopLayer;
+  const historyDepthRef = useRef(0);
+  const fromPopStateRef = useRef(false);
+  const ignorePopCountRef = useRef(0);
+
+  // Sync UI stack depth with browser history entries
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (fromPopStateRef.current) {
+      fromPopStateRef.current = false;
+      return;
+    }
+
+    const current = historyDepthRef.current;
+    if (navDepth > current) {
+      for (let i = current; i < navDepth; i++) {
+        window.history.pushState({ __pyOverlay: i + 1 }, "");
+      }
+      historyDepthRef.current = navDepth;
+    } else if (navDepth < current) {
+      const diff = current - navDepth;
+      historyDepthRef.current = navDepth;
+      ignorePopCountRef.current += 1;
+      window.history.go(-diff);
+    }
+  }, [navDepth]);
+
+  // Intercept mobile swipe-back / browser Back button
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onPopState = () => {
+      if (ignorePopCountRef.current > 0) {
+        ignorePopCountRef.current -= 1;
+        return;
+      }
+      if (historyDepthRef.current > 0) {
+        historyDepthRef.current -= 1;
+        fromPopStateRef.current = true;
+        closeTopLayerRef.current();
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  // Close top modal/sub-view cleanly with Escape key
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      if (verifySite) {
-        setVerifySite(null);
-      } else if (authModalOpen) {
-        setAuthModalOpen(false);
-        setAuthReason(null);
-      } else if (badgeGroup) {
-        setBadgeGroup(null);
-      } else if (selectedGroupId) {
-        setSelectedGroupId(null);
-      } else if (showPathSelector && state.selectedTheme) {
-        setShowPathSelector(false);
+      if (
+        verifySite ||
+        authModalOpen ||
+        badgeGroup ||
+        selectedGroupId ||
+        (showPathSelector && state.selectedTheme)
+      ) {
+        closeTopLayer();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [verifySite, authModalOpen, badgeGroup, selectedGroupId, showPathSelector, state.selectedTheme]);
+  }, [
+    verifySite,
+    authModalOpen,
+    badgeGroup,
+    selectedGroupId,
+    showPathSelector,
+    state.selectedTheme,
+    closeTopLayer,
+  ]);
 
   // Apply dynamic deity theme to <html> root so the entire site transforms
   useEffect(() => {
@@ -1630,6 +1740,8 @@ export function PunyaYatraApp() {
           onToggleVisit={(site) => handleToggleVisit(site)}
           onUpdateNote={handleUpdateNote}
           onUpdateVisitDate={handleUpdateVisitDate}
+          showAllLocations={groupShowAllLocations}
+          onShowAllLocationsChange={setGroupShowAllLocations}
           onOpenBadge={(g) => setBadgeGroup(g)}
           onClose={() => setSelectedGroupId(null)}
         />
