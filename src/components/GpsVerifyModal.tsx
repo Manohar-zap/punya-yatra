@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   Calendar,
   CheckCircle2,
+  CloudOff,
   ExternalLink,
   Loader2,
   LocateFixed,
@@ -16,6 +17,10 @@ import {
 import type { SacredSite } from "@/types/pilgrimage";
 import { formatDistance, haversineKm } from "@/lib/geo";
 import { GPS_INTEGRITY_NOTE } from "@/lib/trust";
+import {
+  enqueuePendingCheckin,
+  postCheckinWithTimeout,
+} from "@/lib/checkinQueue";
 
 const DIRECT_RADIUS_KM = 3;
 const MAX_RADIUS_KM = 10;
@@ -23,12 +28,14 @@ const MAX_ACCURACY_M = 5000;
 
 interface GpsVerifyModalProps {
   site: SacredSite;
+  userId?: string;
   onVerified: (result: {
     siteId: string;
     visitedAt: string;
     distanceKm: number;
     directZone: boolean;
   }) => void;
+  onQueuedOffline?: (site: SacredSite, distanceKm: number) => void;
   onLogUnverified?: (site: SacredSite, dateIso: string) => void;
   onClose: () => void;
 }
@@ -37,12 +44,15 @@ type VerifyState =
   | { status: "locating" }
   | { status: "verifying"; distanceKm: number; accuracy: number | null }
   | { status: "success"; distanceKm: number; directZone: boolean }
+  | { status: "queued_offline"; distanceKm: number; directZone: boolean; accuracy: number }
   | { status: "too_far"; distanceKm: number; accuracy: number | null; message: string }
   | { status: "error"; message: string };
 
 export function GpsVerifyModal({
   site,
+  userId,
   onVerified,
+  onQueuedOffline,
   onLogUnverified,
   onClose,
 }: GpsVerifyModalProps) {
@@ -102,77 +112,96 @@ export function GpsVerifyModal({
 
         setState({ status: "verifying", distanceKm: estDist, accuracy });
 
-        try {
-          const res = await fetch("/api/checkin", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              siteId: site.id,
-              lat,
-              lng,
-              accuracy,
-            }),
-          });
-          const data = (await res.json()) as {
-            ok?: boolean;
-            duplicate?: boolean;
-            alreadyVerified?: boolean;
-            distanceKm?: number;
-            directZone?: boolean;
-            visitedAt?: string;
-            error?: string;
-          };
+        const directZone = estDist <= DIRECT_RADIUS_KM;
+        const result = await postCheckinWithTimeout(
+          {
+            siteId: site.id,
+            lat,
+            lng,
+            accuracy,
+          },
+          12_000
+        );
 
-          if (res.status === 409 && data.alreadyVerified) {
-            setState({
-              status: "success",
-              distanceKm: estDist,
-              directZone: estDist <= DIRECT_RADIUS_KM,
-            });
-            onVerified({
-              siteId: site.id,
-              visitedAt: data.visitedAt ?? new Date().toISOString(),
-              distanceKm: estDist,
-              directZone: estDist <= DIRECT_RADIUS_KM,
-            });
-            return;
-          }
-
-          if (!res.ok || !data.ok) {
-            if (res.status === 403 && typeof data.distanceKm === "number") {
-              setState({
-                status: "too_far",
-                distanceKm: data.distanceKm,
-                accuracy,
-                message:
-                  data.error ||
-                  `You must be within ${MAX_RADIUS_KM} km of ${site.name} for a location-based check-in.`,
-              });
-            } else {
-              setState({
-                status: "error",
-                message:
-                  data.error || "Unable to verify location on the server right now.",
-              });
-            }
-            return;
-          }
-
+        if (result.kind === "already_verified") {
           setState({
             status: "success",
-            distanceKm: data.distanceKm ?? estDist,
-            directZone: Boolean(data.directZone ?? estDist <= DIRECT_RADIUS_KM),
+            distanceKm: result.data?.distanceKm ?? estDist,
+            directZone: Boolean(result.data?.directZone ?? directZone),
           });
           onVerified({
             siteId: site.id,
-            visitedAt: data.visitedAt ?? new Date().toISOString(),
-            distanceKm: data.distanceKm ?? estDist,
-            directZone: Boolean(data.directZone ?? estDist <= DIRECT_RADIUS_KM),
+            visitedAt: result.data?.visitedAt ?? new Date().toISOString(),
+            distanceKm: result.data?.distanceKm ?? estDist,
+            directZone: Boolean(result.data?.directZone ?? directZone),
           });
-        } catch {
+          return;
+        }
+
+        if (result.kind === "ok") {
+          setState({
+            status: "success",
+            distanceKm: result.data?.distanceKm ?? estDist,
+            directZone: Boolean(result.data?.directZone ?? directZone),
+          });
+          onVerified({
+            siteId: site.id,
+            visitedAt: result.data?.visitedAt ?? new Date().toISOString(),
+            distanceKm: result.data?.distanceKm ?? estDist,
+            directZone: Boolean(result.data?.directZone ?? directZone),
+          });
+          return;
+        }
+
+        if (result.kind === "retryable_network") {
+          if (userId) {
+            const queued = enqueuePendingCheckin(userId, {
+              siteId: site.id,
+              siteName: site.name,
+              lat,
+              lng,
+              accuracy,
+              distanceKm: estDist,
+              directZone,
+              capturedAt: new Date().toISOString(),
+            });
+            if (queued.ok) {
+              setState({
+                status: "queued_offline",
+                distanceKm: estDist,
+                directZone,
+                accuracy,
+              });
+              onQueuedOffline?.(site, estDist);
+              return;
+            }
+          }
           setState({
             status: "error",
-            message: "Network error while verifying check-in. Please retry.",
+            message:
+              "Slow or unavailable internet connection while verifying with the server. Please retry once you have signal.",
+          });
+          return;
+        }
+
+        if (
+          result.status === 403 &&
+          typeof result.data?.distanceKm === "number"
+        ) {
+          setState({
+            status: "too_far",
+            distanceKm: result.data.distanceKm,
+            accuracy,
+            message:
+              result.data.error ||
+              `You must be within ${MAX_RADIUS_KM} km of ${site.name} for a location-based check-in.`,
+          });
+        } else {
+          setState({
+            status: "error",
+            message:
+              result.data?.error ||
+              "Unable to verify location on the server right now.",
           });
         }
       },
@@ -187,11 +216,11 @@ export function GpsVerifyModal({
       },
       {
         enableHighAccuracy: true,
-        timeout: 15000,
+        timeout: 25000,
         maximumAge: 0, // always force a fresh live GPS reading — no cached coordinates
       }
     );
-  }, [site, onVerified]);
+  }, [site, userId, onVerified, onQueuedOffline]);
 
   useEffect(() => {
     runVerify();
@@ -270,6 +299,26 @@ export function GpsVerifyModal({
             </div>
           )}
 
+          {state.status === "queued_offline" && (
+            <div className="space-y-3">
+              <CloudOff className="w-12 h-12 mx-auto text-amber-300" />
+              <p className="font-display text-2xl text-amber-200">
+                Saved Offline · Pending Verification
+              </p>
+              <p className="text-xs text-white/90 leading-relaxed">
+                Your live GPS fix at{" "}
+                <strong>{formatDistance(state.distanceKm)}</strong> (±{Math.round(state.accuracy)} m)
+                from {site.name} is saved safely on this device because internet is slow or offline.
+              </p>
+              <p className="text-[11px] leading-relaxed rounded-xl bg-amber-500/10 border border-amber-400/25 px-3 py-2 text-amber-100/90">
+                When signal returns, Punya Yatra will automatically submit this fix to the server to confirm your <strong>Gold</strong> check-in — and immediately delete the saved coordinates from your device.
+              </p>
+              <p className="text-[10px] leading-relaxed text-white/60">
+                {GPS_INTEGRITY_NOTE}
+              </p>
+            </div>
+          )}
+
           {state.status === "too_far" && (
             <div className="space-y-3">
               <ShieldAlert className="w-12 h-12 mx-auto text-amber-400" />
@@ -304,7 +353,7 @@ export function GpsVerifyModal({
 
         {/* Actions */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5">
-          {state.status === "success" ? (
+          {state.status === "success" || state.status === "queued_offline" ? (
             <button
               type="button"
               onClick={onClose}

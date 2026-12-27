@@ -57,6 +57,12 @@ import { FestivalCalendarView } from "@/components/FestivalCalendarView";
 import { OfflineYatraView } from "@/components/OfflineYatraView";
 import { countUniqueCanonicalVisited } from "@/lib/catalog";
 import { registerServiceWorker } from "@/lib/offlineYatra";
+import {
+  loadPendingCheckins,
+  removePendingCheckin,
+  syncPendingCheckins,
+  type PendingCheckin,
+} from "@/lib/checkinQueue";
 import type { LeaderboardEntry } from "@/lib/leaderboard";
 
 type ActiveTab =
@@ -102,6 +108,8 @@ export function PunyaYatraApp() {
   const [leaderboardMyEntry, setLeaderboardMyEntry] = useState<LeaderboardEntry | null>(null);
   const [leaderboardLoading, setLeaderboardLoading] = useState(false);
   const [leaderboardError, setLeaderboardError] = useState<string | null>(null);
+  const [pendingCheckins, setPendingCheckins] = useState<PendingCheckin[]>([]);
+  const [syncingQueue, setSyncingQueue] = useState(false);
   const cloudReadyRef = useRef(false);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSavedJsonRef = useRef<string>("");
@@ -591,7 +599,7 @@ export function PunyaYatraApp() {
     });
   };
 
-  const handleGpsVerified = (result: {
+  const handleGpsVerified = useCallback((result: {
     siteId: string;
     visitedAt: string;
     distanceKm: number;
@@ -638,9 +646,61 @@ export function PunyaYatraApp() {
       return { ...prev, visits: nextVisits };
     });
     if (activeTab === "leaderboard" || leaderboard.length > 0) {
-      fetchLeaderboard();
+      fetchLeaderboard(leaderboardPage);
     }
-  };
+  }, [activeTab, fetchLeaderboard, leaderboard.length, leaderboardPage]);
+
+  const runQueueSync = useCallback(
+    async (manual = false) => {
+      if (!isSignedIn || !userKey || syncingQueue) return;
+      const current = loadPendingCheckins(userKey);
+      if (current.length === 0) {
+        setPendingCheckins([]);
+        return;
+      }
+      setSyncingQueue(true);
+      try {
+        const outcome = await syncPendingCheckins(userKey);
+        setPendingCheckins([...outcome.stillPending, ...outcome.failed]);
+        if (outcome.verified.length > 0) {
+          for (const v of outcome.verified) {
+            handleGpsVerified(v);
+          }
+          showToast(
+            `Synced ${outcome.verified.length} offline GPS check-in${
+              outcome.verified.length === 1 ? "" : "s"
+            } as Gold verified!`
+          );
+        } else if (manual && outcome.stillPending.length > 0) {
+          showToast("Still waiting for a stable connection to verify queued check-ins.");
+        } else if (manual && outcome.failed.length > 0) {
+          showToast("Some queued check-ins could not be verified by the server.");
+        }
+      } finally {
+        setSyncingQueue(false);
+      }
+    },
+    [isSignedIn, userKey, syncingQueue, handleGpsVerified]
+  );
+
+  // Load & auto-sync any offline-queued GPS check-ins when signed in or back online
+  useEffect(() => {
+    if (!hydrated || !isSignedIn || !userKey) {
+      setPendingCheckins([]);
+      return;
+    }
+    setPendingCheckins(loadPendingCheckins(userKey));
+    if (typeof navigator !== "undefined" && navigator.onLine) {
+      void runQueueSync(false);
+    }
+    const handleOnline = () => {
+      void runQueueSync(false);
+    };
+    window.addEventListener("online", handleOnline);
+    return () => window.removeEventListener("online", handleOnline);
+    // Intentionally scoped to identity/hydration changes & online events
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated, isSignedIn, userKey]);
 
   const handleUpdateNote = (siteId: string, note: string) => {
     if (!isSignedIn) {
@@ -1139,6 +1199,62 @@ export function PunyaYatraApp() {
 
       {/* Main Content */}
       <main id="main-content" className="relative z-10 max-w-6xl mx-auto px-3.5 sm:px-6 pt-6 sm:pt-8 pb-[max(5rem,calc(4rem+env(safe-area-inset-bottom)))]">
+        {/* Offline GPS Check-In Queue Banner (signed-in accounts only) */}
+        {isSignedIn && pendingCheckins.length > 0 && (
+          <div
+            className="mb-5 max-w-3xl mx-auto rounded-2xl bg-amber-500/15 border border-amber-400/40 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            role="status"
+            aria-live="polite"
+          >
+            <div className="space-y-1 min-w-0">
+              <p className="text-xs font-bold text-amber-200 flex items-center gap-1.5">
+                <CloudOff className="w-4 h-4 shrink-0" />
+                {pendingCheckins.length} offline GPS check-in
+                {pendingCheckins.length === 1 ? "" : "s"} waiting to sync
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {pendingCheckins.map((p) => (
+                  <span
+                    key={p.siteId}
+                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] border ${
+                      p.status === "failed"
+                        ? "bg-rose-500/20 border-rose-400/40 text-rose-200"
+                        : "bg-black/40 border-amber-300/35 text-amber-100"
+                    }`}
+                    title={p.lastError || `Queued at ${p.capturedAt}`}
+                  >
+                    <span>
+                      {p.siteName}
+                      {p.status === "failed" ? " (needs review)" : ""}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={`Dismiss queued check-in for ${p.siteName}`}
+                      onClick={() =>
+                        setPendingCheckins(removePendingCheckin(userKey, p.siteId))
+                      }
+                      className="text-white/70 hover:text-white cursor-pointer ml-0.5"
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+              </div>
+              <p className="text-[10px] text-amber-100/75">
+                Saved only on this device until verified by the server as Gold, then deleted automatically.
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={syncingQueue}
+              onClick={() => void runQueueSync(true)}
+              className="theme-btn shrink-0 inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold cursor-pointer disabled:opacity-60 whitespace-nowrap"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${syncingQueue ? "animate-spin" : ""}`} />
+              {syncingQueue ? "Syncing…" : "Sync Now"}
+            </button>
+          </div>
+        )}
         {/* Hero */}
         <section className="text-center max-w-3xl mx-auto mb-8">
           <div
@@ -1931,7 +2047,12 @@ export function PunyaYatraApp() {
       {verifySite && (
         <GpsVerifyModal
           site={verifySite}
+          userId={userKey}
           onVerified={handleGpsVerified}
+          onQueuedOffline={(queuedSite) => {
+            setPendingCheckins(loadPendingCheckins(userKey));
+            showToast(`Saved ${queuedSite.name} offline — will verify when online!`);
+          }}
           onLogUnverified={handleLogUnverifiedVisit}
           onClose={() => setVerifySite(null)}
         />
