@@ -1,6 +1,7 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import { PILGRIMAGE_GROUPS } from "@/data/pilgrimages";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import {
   expandStoredVisits,
   type StoredYatraV2,
@@ -16,7 +17,15 @@ export interface LeaderboardEntry {
   isCurrentUser: boolean;
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const rl = checkRateLimit(`leaderboard:${getClientIp(req)}`, 30, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Too many requests. Please wait a moment.", leaderboard: [] },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } }
+    );
+  }
+
   try {
     const { userId: currentUserId } = await auth();
     const client = await clerkClient();

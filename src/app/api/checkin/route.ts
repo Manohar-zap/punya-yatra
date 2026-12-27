@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import { ALL_SITES } from "@/data/pilgrimages";
 import { haversineKm } from "@/lib/geo";
+import { checkRateLimit } from "@/lib/rateLimit";
 import {
   buildStoredPayload,
   expandStoredVisits,
@@ -20,6 +21,14 @@ export async function POST(req: NextRequest) {
   const { userId } = await auth();
   if (!userId) {
     return NextResponse.json({ error: "Sign in required." }, { status: 401 });
+  }
+
+  const rl = checkRateLimit(`checkin:${userId}`, 20, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Too many check-in attempts. Please wait a moment." },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } }
+    );
   }
 
   try {

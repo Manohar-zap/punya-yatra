@@ -1,38 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-
-// Lightweight per-instance rate limiter (30 requests / 60s per client IP)
-const rateMap = new Map<string, { count: number; resetAt: number }>();
-const WINDOW_MS = 60_000;
-const MAX_REQ = 30;
-
-function checkRateLimit(ip: string): boolean {
-  const now = Date.now();
-  // Prevent unbounded growth
-  if (rateMap.size > 1000) {
-    for (const [k, v] of rateMap) {
-      if (v.resetAt < now) rateMap.delete(k);
-    }
-  }
-  const entry = rateMap.get(ip);
-  if (!entry || entry.resetAt < now) {
-    rateMap.set(ip, { count: 1, resetAt: now + WINDOW_MS });
-    return true;
-  }
-  if (entry.count >= MAX_REQ) return false;
-  entry.count += 1;
-  return true;
-}
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
 export async function GET(req: NextRequest) {
-  const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    req.headers.get("x-real-ip") ||
-    "unknown";
+  const ip = getClientIp(req);
+  const rl = checkRateLimit(`geocode:${ip}`, 30, 60_000);
 
-  if (!checkRateLimit(ip)) {
+  if (!rl.allowed) {
     return NextResponse.json(
       { error: "Too many requests. Please wait a moment.", results: [] },
-      { status: 429 }
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } }
     );
   }
 

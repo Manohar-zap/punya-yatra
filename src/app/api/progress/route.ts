@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth, clerkClient } from "@clerk/nextjs/server";
+import { checkRateLimit } from "@/lib/rateLimit";
 import {
   buildStoredPayload,
   expandStoredVisits,
@@ -81,6 +82,14 @@ export async function PUT(req: NextRequest) {
   const { userId } = await auth();
   if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const rl = checkRateLimit(`progress:${userId}`, 40, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Too many updates. Please wait a moment." },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } }
+    );
   }
 
   try {
