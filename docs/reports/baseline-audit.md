@@ -17,7 +17,7 @@ Generated automatically by `scripts/audit-data.mjs` on **2026-12-27**.
 | Missing Artwork Files | 0 | PASS |
 | Shared Maps Lists Linked | 37 / 44 (0 orphan) | 7 pending |
 | Cross-Circuit Overlap Clusters (<= ~110 m) | 25 | Milestone 2 dedup candidates |
-| Same-Circuit Close-Coordinate Clusters | 10 | Manual pin review |
+| Same-Circuit Close-Coordinate Clusters | 9 | Manual pin review |
 | Similar / Normalized Name Clusters | 7 | Canonical place candidates |
 | Records Pending Structured Source Refs | 711 / 711 | Milestone 2 backfill |
 
@@ -48,14 +48,16 @@ Generated automatically by `scripts/audit-data.mjs` on **2026-12-27**.
 
 | Country / Territory | Site Records |
 | --- | ---: |
-| India | 689 |
+| India | 686 |
 | Sri Lanka | 8 |
-| Nepal | 4 |
+| Nepal | 5 |
 | Bangladesh | 3 |
 | China | 3 |
 | Pakistan | 2 |
 | Pakistan-administered Kashmir | 1 |
 | Nepal / India | 1 |
+| Nepal/India (Disputed) | 1 |
+| Tibet (China) | 1 |
 
 ## 6. 44-Circuit ↔ Shared Google Maps Reconciliation Matrix
 
@@ -94,7 +96,7 @@ Generated automatically by `scripts/audit-data.mjs` on **2026-12-27**.
 | `pancha-madhava` | Pancha Madhava | circuit | 5 | Curated / regional count | India | **Not linked (fallback)** |
 | `vidarbha-ashta-vinayaka` | Vidarbha Ashta Vinayaka | circuit | 8 | Curated / regional count | India | **Not linked (fallback)** |
 | `divya-desams` | Divya Desams (108 Canon) | circuit | 106 | 108 traditional (106 earthly loaded + 2 celestial realms: Thiruppaarkadal & Paramapadam) | India, Nepal | **Not linked (fallback)** |
-| `paadal-petra` | Paadal Petra Sthalams (274+ Canon) | circuit | 276 | 274 classic manuscripts / 276 modern standard (incl. Puthiya Pathigam: Kiliyanur & Thiruvidai Vasal) | India, Sri Lanka | **Not linked (fallback)** |
+| `paadal-petra` | Paadal Petra Sthalams (274+ Canon) | circuit | 276 | 274 classic manuscripts / 276 modern standard (incl. Puthiya Pathigam: Kiliyanur & Thiruvidai Vasal) | India, Nepal, Nepal/India (Disputed), Sri Lanka, Tibet (China) | **Not linked (fallback)** |
 | `ramayana-circuit` | Ramayana Maha Circuit | circuit | 9 | Curated / regional count | India, Nepal | Linked |
 | `krishna-circuit` | Sri Krishna Maha Circuit | circuit | 8 | Curated / regional count | India | Linked |
 | `hanuman-shrines` | Major Hanuman Shrines | circuit | 9 | Curated / regional count | India | Linked |
@@ -126,7 +128,6 @@ Generated automatically by `scripts/audit-data.mjs` on **2026-12-27**.
 - `10.776,79.633`: `paadal-petra/ppx-108` (Agileswarar (Thiruvarur Araneri)), `paadal-petra/ppx-130` (Thyagarajar (Thiruvarur))
 - `10.617,79.517`: `paadal-petra/ppx-121` (Sakalabhuvaneswarar (Thirumiyachur Ilankovil)), `paadal-petra/ppx-149` (Meghanathar (Thirumiyachur))
 - `10.783,79.650`: `paadal-petra/ppx-153` (Vardhamaneeswarar (Thiruppugalur)), `paadal-petra/ppx-162` (Agneeswarar (Thiruppugalur))
-- `15.133,78.717`: `nava-narasimha/nnr-1` (Jwala Narasimha), `nava-narasimha/nnr-2` (Ahobila Narasimha), `nava-narasimha/nnr-3` (Malola Narasimha), `nava-narasimha/nnr-4` (Krotha (Varaha) Narasimha), `nava-narasimha/nnr-5` (Karanja Narasimha), `nava-narasimha/nnr-6` (Bhargava Narasimha), `nava-narasimha/nnr-7` (Yogananda Narasimha), `nava-narasimha/nnr-8` (Chatravata Narasimha), `nava-narasimha/nnr-9` (Pavana Narasimha)
 - `25.315,83.010`: `ashta-bhairava/abh-2` (Batuk Bhairav (Kamachha)), `ashta-bhairava/abh-6` (Krodh Bhairav (Kamachha))
 
 ## 9. See Also

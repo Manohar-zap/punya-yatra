@@ -19,9 +19,10 @@ export interface StoredYatraV2 {
   m?: Record<string, string>;
   // Sparse date map keyed by site index string -> YYMMDD (server date for GPS, editable past date for Silver)
   d?: Record<string, string>;
-  // Pilgrim badge name & selected deity theme
+  // Pilgrim badge name, selected deity theme, optional leaderboard opt-out (1 = hidden)
   n?: string;
   t?: string;
+  h?: 1;
 }
 
 export function encodeBitmask(visitedIds: Iterable<string>): string {
@@ -126,6 +127,7 @@ export function buildStoredPayload(params: {
   visits: Record<string, VisitRecord>;
   pilgrimName?: string;
   selectedTheme?: string;
+  hideFromLeaderboard?: boolean;
 }): StoredYatraV2 {
   const visitedIds = Object.keys(params.visits).filter((id) => VALID_SITE_IDS.has(id));
   const verifiedIds = visitedIds.filter((id) => params.visits[id]?.verifiedByGps === true);
@@ -153,6 +155,7 @@ export function buildStoredPayload(params: {
     ...(Object.keys(m).length > 0 ? { m } : {}),
     ...(params.pilgrimName ? { n: params.pilgrimName } : {}),
     ...(params.selectedTheme ? { t: params.selectedTheme } : {}),
+    ...(params.hideFromLeaderboard ? { h: 1 } : {}),
   };
 
   // Include per-site dates when payload fits comfortably under 7.4 KB

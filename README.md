@@ -82,8 +82,15 @@ A privacy-preserving leaderboard ranks active pilgrims by **Gold (live GPS-verif
 - **Hardened HTTP Headers:** HSTS (`preload`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera/mic disabled, geolocation scoped to `self`), `Cross-Origin-Opener-Policy`, `X-Permitted-Cross-Domain-Policies: none`, and Content Security Policy (`frame-ancestors 'none'`, `base-uri 'self'`, `object-src 'none'`).
 - **Source Protection:** `poweredByHeader: false` and `productionBrowserSourceMaps: false` prevent exposing framework signatures or readable source maps in production.
 - **Zero PII Exposure:** Emails, Clerk user IDs, raw GPS coordinates, and private reflection notes are never exposed in public responses, the leaderboard, or browser logs.
+- **Discovery, Yatra Planner & Heritage Layer:**
+  - Global **Discover** tab searching across canonical names, deities, circuits, districts, states, countries, entity types (`Temple`, `Sacred City`, `River`, `Lake`, `Confluence`, `Peak / Hill`, `Waypoint`), and editorial verification statuses.
+  - Flagship **Plan Yatra** tab with multi-circuit / individual shrine selection (canonical-deduplicated), straight-line SVG route map (clearly labelled Haversine, never road distance), cross-border destination separation, manual stop reordering, local save/reopen, and read-only shareable `?plan=` links.
+  - **Heritage & Sources** panel inside major circuits separating religious tradition from documented history, with linked institutional references.
+  - **Deduplicated Progress Dashboard** with canonical unique place counts, deity/state/country coverage, portable **JSON data export**, **leaderboard visibility opt-out**, and downloadable **community correction drafts** (`Pending Editorial Review`).
 - **Legal & Governance Docs:** Includes `/privacy` and `/terms` pages plus internal blueprint documentation:
   - [`docs/reports/baseline-audit.md`](./docs/reports/baseline-audit.md) — Verified 44-circuit / 711-site / 37-Maps-list reconciliation report
+  - [`docs/reports/coordinate-corrections.md`](./docs/reports/coordinate-corrections.md) — Logged before/after coordinate fixes & manual review queue
+  - [`docs/reports/maps-reconciliation.md`](./docs/reports/maps-reconciliation.md) — Live HTTP redirect check report (`37 / 37` linked Maps lists OK)
   - [`docs/architecture.md`](./docs/architecture.md) — Architecture, persistence, API contracts & risk register
   - [`docs/editorial-policy.md`](./docs/editorial-policy.md) — Trust labels, source hierarchy & tradition-variant rules
   - [`docs/data-policy.md`](./docs/data-policy.md) — Actual data flows, GPS retention & security test matrix

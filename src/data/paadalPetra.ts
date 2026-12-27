@@ -575,16 +575,16 @@ export const PAADAL_PETRA_SITES: SacredSite[] = [
   },
   {
     "id": "ppx-45",
-    "name": "Aranyeswarar (Thirukkattupalli)",
-    "location": "Thirukkattupalli, Nagapattinam, Tamil Nadu, India",
+    "name": "Aranyeswarar (Keezhai Thirukkattupalli)",
+    "location": "Keezhai Thirukkattupalli, Mayiladuthurai, Tamil Nadu, India",
     "state": "Tamil Nadu",
     "country": "India",
     "deity": "Lord Shiva",
     "deityCategory": "shiva",
-    "lat": 11.0833,
-    "lng": 79.25,
+    "lat": 11.16,
+    "lng": 79.81,
     "notes": "Chola Nadu (North of Kaveri)",
-    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Aranyeswarar%20%28Thirukkattupalli%29%2C%20Thirukkattupalli%2C%20Nagapattinam%2C%20Tamil%20Nadu%2C%20India"
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Aranyeswarar%20%28Keezhai%20Thirukkattupalli%29%2C%20Mayiladuthurai%2C%20Tamil%20Nadu%2C%20India"
   },
   {
     "id": "ppx-46",
@@ -3540,28 +3540,28 @@ export const PAADAL_PETRA_SITES: SacredSite[] = [
   {
     "id": "ppx-273",
     "name": "Pashupatinath (Kathmandu)",
-    "location": "Kathmandu, Bagmati, Nepal, India",
-    "state": "Nepal",
-    "country": "India",
+    "location": "Kathmandu, Bagmati, Nepal",
+    "state": "Bagmati",
+    "country": "Nepal",
     "deity": "Lord Shiva",
     "deityCategory": "shiva",
     "lat": 27.7106,
     "lng": 85.3486,
     "notes": "Vada Nadu",
-    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Pashupatinath%20%28Kathmandu%29%2C%20Kathmandu%2C%20Bagmati%2C%20Nepal%2C%20India"
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Pashupatinath%20%28Kathmandu%29%2C%20Kathmandu%2C%20Bagmati%2C%20Nepal"
   },
   {
     "id": "ppx-274",
     "name": "Kailasanathar (Indraneela Parvatham)",
-    "location": "Indraneela Parvatham, Himalayas, Nepal/India border, India",
-    "state": "Nepal/India border",
-    "country": "India",
+    "location": "Indraneela Parvatham, Himalayas (Uttarakhand / Nepal tradition disputed)",
+    "state": "Himalayas (Disputed)",
+    "country": "Nepal/India (Disputed)",
     "deity": "Lord Shiva",
     "deityCategory": "shiva",
     "lat": 30.0,
     "lng": 82.0,
-    "notes": "Vada Nadu",
-    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Kailasanathar%20%28Indraneela%20Parvatham%29%2C%20Indraneela%20Parvatham%2C%20Himalayas%2C%20Nepal/India%20border%2C%20India"
+    "notes": "Vada Nadu — textual identification varies between Uttarakhand (Neelkanth peak) and Nepal.",
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Indraneela%20Parvatham%20Himalayas"
   },
   {
     "id": "ppx-275",
@@ -3579,14 +3579,14 @@ export const PAADAL_PETRA_SITES: SacredSite[] = [
   {
     "id": "ppx-276",
     "name": "Kailayanathar (Mount Kailash)",
-    "location": "Mount Kailash, Ngari Prefecture, Tibet (China), India",
+    "location": "Mount Kailash, Ngari Prefecture, Tibet (China)",
     "state": "Tibet (China)",
-    "country": "India",
+    "country": "Tibet (China)",
     "deity": "Lord Shiva",
     "deityCategory": "shiva",
     "lat": 31.0686,
     "lng": 81.3119,
     "notes": "Vada Nadu",
-    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Kailayanathar%20%28Mount%20Kailash%29%2C%20Mount%20Kailash%2C%20Ngari%20Prefecture%2C%20Tibet%20%28China%29%2C%20India"
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Mount%20Kailash%2C%20Ngari%20Prefecture%2C%20Tibet"
   }
 ];

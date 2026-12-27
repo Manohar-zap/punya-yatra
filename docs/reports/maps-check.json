@@ -1,0 +1,267 @@
+{
+  "checkedAt": "2026-12-27T04:58:48.283Z",
+  "total": 37,
+  "ok": 37,
+  "failed": 0,
+  "results": [
+    {
+      "id": "jyotirlingas",
+      "url": "https://maps.app.goo.gl/EHuvYNCHvgQt1UKA9",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2suJJI7gLnPKqptTEJmyx3Dw!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "shakti-peethas",
+      "url": "https://maps.app.goo.gl/a8oRAqv5P5weeuVk8",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2sAiipTLBv-5V2OuiJDYzfnQ!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "char-dham",
+      "url": "https://maps.app.goo.gl/scRAcKCuiqEhFypBA",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2sJkx8gGEZkODUnOoaLybnJg!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "chota-char-dham",
+      "url": "https://maps.app.goo.gl/4sNjSn5VzxzfTpkx7",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2sDkATGxK97z098M2zIV2QdA!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "sapta-puri",
+      "url": "https://maps.app.goo.gl/K6rrCTcGAFGjHK3y9",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2splkRjqSZ0dWwqfraYNzFcg!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "kumbh-mela",
+      "url": "https://maps.app.goo.gl/FqmbsC6o9rrMb2PM7",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2s6ugKJaS-w7D73h0jUMDtMg!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "pancha-sarovar",
+      "url": "https://maps.app.goo.gl/oDkqHmtA9nfPvqVX7",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2sCjZgco3bX13zf1dS1Uz4LQ!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "arupadai-veedu",
+      "url": "https://maps.app.goo.gl/eHT98YTvdfUiXyCcA",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2sKyU3MQ4Gm8VButXbidvObw!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "ashta-vinayaka",
+      "url": "https://maps.app.goo.gl/ExCJt5Yv2thBcQ4G8",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2syvDPx9ia_5xKPjUXy15Ixw!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "chausath-yogini",
+      "url": "https://maps.app.goo.gl/7GUc1iAuqqjoqsuS7",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2seaSarFgcJvwk_G0hqab7IQ!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "nalambalam",
+      "url": "https://maps.app.goo.gl/KMdLgGWoyi8Uh8eYA",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2shMWhQmykZSRXwKl-G9zyZw!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "nava-tirupati",
+      "url": "https://maps.app.goo.gl/Sbwwo2ULDAqxgbeS6",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2sSlkLyhPAcvtnLPg7Q4xTiw!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "navabrahma-temples",
+      "url": "https://maps.app.goo.gl/xyfgYCQ626LKqkCW8",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2sdfJfJv-i7PV2GKYip3qskw!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "navagraha-tn",
+      "url": "https://maps.app.goo.gl/zqWqFkd1xbR7GyFJ7",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2sIAqQaBA6sekYjRnodPW4Og!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "pancha-bhoota",
+      "url": "https://maps.app.goo.gl/6XQRyn7VhPFf7Srv6",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2sO4ZNehGtbMBBhVdNItgjvA!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "pancha-dwarka",
+      "url": "https://maps.app.goo.gl/wgyQR4xSrK88M2ga8",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2sMmKRGPbc9e2Ejb8gbtkp1w!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "pancha-ishwaram",
+      "url": "https://maps.app.goo.gl/RrgJRssDauKgMbrH9",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2sqAJg7Kq2WEouQU8iiuoEmg!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "pancha-kailash",
+      "url": "https://maps.app.goo.gl/bYP4TvH8qccsoxsR8",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2s1Y3QbbGI8KT3Znq4RFeMfw!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "pancha-kedar",
+      "url": "https://maps.app.goo.gl/q58LPDmsZEddu7Tk8",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2sWTM0g1ZhWKelwixDdc7uCg!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "pancha-narasimha",
+      "url": "https://maps.app.goo.gl/v646QGvrLw2ZkpaE7",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2smIYREn5akUrrW2HlFT__Jg!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "pancha-prayag",
+      "url": "https://maps.app.goo.gl/wsyq5EPhtEgmhQq16",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2s_ZM5zS5pWeM0t3ghScpt2Q!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "pancha-ranga",
+      "url": "https://maps.app.goo.gl/KJTa4ncbLYr1JgiH7",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2sczkmXmUO59YBbUCDofkzsw!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "pancha-sabhai",
+      "url": "https://maps.app.goo.gl/mjdpt2HmXSwPijLr8",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2s95mRqJbNo4ihSoqcbQgomg!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "pancharama-kshetras",
+      "url": "https://maps.app.goo.gl/hYfTbYTm9UTnqyCKA",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2shjXLVpYYEfWzKqWiDMZ1_A!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "sapta-badri",
+      "url": "https://maps.app.goo.gl/jkXVHWoeVnkXihfa9",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2sasQ4r3wNoEOlMNQWfZm0cg!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "sapta-vidanga",
+      "url": "https://maps.app.goo.gl/PkoPiuyqtFb4yRz1A",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2s-z6QcJOyBw3YhKPU4AYVmg!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "swayam-vyakta-vishnu",
+      "url": "https://maps.app.goo.gl/U3k8ueaYgLuewskP8",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2siuHQN3YsRErKqjJyaKxbyQ!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "brahma-yatras",
+      "url": "https://maps.app.goo.gl/Z3xX7gwamE9BU7KAA",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2sU-WAX9S6Ft5lCIlTUHSTuw!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "ramayana-circuit",
+      "url": "https://maps.app.goo.gl/pwzKYBhGuGdxD7u77",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2sh4gkwKeOcxXcWGyGp15bRQ!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "krishna-circuit",
+      "url": "https://maps.app.goo.gl/2qyiGt1rQExKPxoJ9",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2sauBTBGT_k8ZHOZbDymGTew!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "hanuman-shrines",
+      "url": "https://maps.app.goo.gl/K4SMKEPHZdrZb8s18",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2s4RkFxlIqU-8Mexz_nftXBw!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "nava-narasimha",
+      "url": "https://maps.app.goo.gl/R7YbiWtLFhXsHVn8A",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2sqpA1p_Rtu4jGF4sdnACLCQ!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "pancha-ayyappa",
+      "url": "https://maps.app.goo.gl/XEtkCB3qDd75LmoD7",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2sSsKkXk-zU8iUxdrri36S9g!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "datta-peethas",
+      "url": "https://maps.app.goo.gl/kJbdpWi3S4uDxjwg9",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2sHtwUM2cOmPHZrPQMOQKs5A!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "ashta-bhairava",
+      "url": "https://maps.app.goo.gl/Ry7hiyiLVnNxLui39",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2s000a4E8sdaihWiAsMaDWFQ!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "sapta-sindhu",
+      "url": "https://maps.app.goo.gl/UKByw8RnkWUyn9wr8",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2swOQk-f-TIf3wkX6U_vK5Cw!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    },
+    {
+      "id": "pancha-kshetras-odisha",
+      "url": "https://maps.app.goo.gl/F6CMJX4a8qsBUKBQA",
+      "status": 302,
+      "ok": true,
+      "redirect": "https://www.google.com/maps/@/data=!3m1!4b1!4m3!11m2!2sCNqXkbqwuvyU1i-WTV7cJg!3e3!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIxNi"
+    }
+  ]
+}

@@ -117,4 +117,5 @@ export interface AppState {
   pilgrimName: string;
   lastLocation?: UserLocation;
   selectedTheme?: "all" | DeityCategory;
+  hideFromLeaderboard?: boolean;
 }

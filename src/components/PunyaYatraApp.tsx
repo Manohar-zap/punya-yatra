@@ -18,6 +18,8 @@ import {
   Navigation,
   Palette,
   RefreshCw,
+  Route,
+  Search,
   Share2,
   Sparkles,
   Trophy,
@@ -46,9 +48,13 @@ import { AuthModal } from "@/components/AuthModal";
 import { DeitySelectorScreen } from "@/components/DeitySelectorScreen";
 import { GpsVerifyModal } from "@/components/GpsVerifyModal";
 import { BrandLogo } from "@/components/BrandLogo";
+import { DiscoveryView } from "@/components/DiscoveryView";
+import { YatraPlannerView } from "@/components/YatraPlannerView";
+import { ProgressDashboard } from "@/components/ProgressDashboard";
+import { countUniqueCanonicalVisited } from "@/lib/catalog";
 import type { LeaderboardEntry } from "@/app/api/leaderboard/route";
 
-type ActiveTab = "lists" | "near" | "badges" | "leaderboard";
+type ActiveTab = "lists" | "discover" | "near" | "planner" | "badges" | "leaderboard";
 
 export function PunyaYatraApp() {
   const { user, isSignedIn: clerkSignedIn } = useUser();
@@ -136,6 +142,15 @@ export function PunyaYatraApp() {
       setDeityFilter(loaded.selectedTheme);
       setShowPathSelector(false);
     }
+    // Deep link to shared Yatra Planner itinerary if ?plan= is present
+    try {
+      if (new URLSearchParams(window.location.search).get("plan")) {
+        setShowPathSelector(false);
+        setActiveTab("planner");
+      }
+    } catch {
+      // ignore URL parsing issues
+    }
     setHydrated(true);
 
     if (!isSignedIn || !userKey) {
@@ -154,6 +169,7 @@ export function PunyaYatraApp() {
           visits?: AppState["visits"];
           pilgrimName?: string;
           selectedTheme?: ThemeId;
+          hideFromLeaderboard?: boolean;
         };
         if (cancelled) return;
 
@@ -166,6 +182,7 @@ export function PunyaYatraApp() {
           visits: cloudVisits,
           pilgrimName: cloud.pilgrimName || "",
           selectedTheme: cloud.selectedTheme,
+          hideFromLeaderboard: Boolean(cloud.hideFromLeaderboard),
         });
 
         setState((prev) => ({
@@ -173,6 +190,7 @@ export function PunyaYatraApp() {
           visits: cloudVisits,
           pilgrimName: mergedName,
           selectedTheme: mergedTheme ?? prev.selectedTheme,
+          hideFromLeaderboard: Boolean(cloud.hideFromLeaderboard),
         }));
         if (mergedTheme) {
           setDeityFilter(mergedTheme);
@@ -213,6 +231,7 @@ export function PunyaYatraApp() {
       visits: state.visits,
       pilgrimName: state.pilgrimName,
       selectedTheme: state.selectedTheme,
+      hideFromLeaderboard: Boolean(state.hideFromLeaderboard),
     };
     const serialized = JSON.stringify(payload);
     if (serialized === lastSavedJsonRef.current) return;
@@ -1123,10 +1142,10 @@ export function PunyaYatraApp() {
             </div>
             <div className="temple-card rounded-2xl px-2 py-2.5 sm:px-3 sm:py-3">
               <p className="font-display text-lg sm:text-2xl leading-tight text-emerald-300">
-                {uniqueVisitedCount}
+                {countUniqueCanonicalVisited(Object.keys(activeVisits)).totalUnique}
               </p>
               <p className="text-[10px] sm:text-xs uppercase tracking-wider truncate" style={{ color: "var(--text-muted)" }}>
-                Check-ins
+                Unique Places
               </p>
             </div>
           </div>
@@ -1165,7 +1184,9 @@ export function PunyaYatraApp() {
           {(
             [
               { id: "lists", label: `All Lists (${prioritizedGroups.length})`, icon: Flame },
+              { id: "discover", label: "Discover", icon: Search },
               { id: "near", label: "Near Me", icon: Compass },
+              { id: "planner", label: "Plan Yatra", icon: Route },
               { id: "badges", label: `My Badges (${unlockedBadgesCount})`, icon: Award },
               { id: "leaderboard", label: "Leaderboard", icon: Trophy },
             ] as const
@@ -1198,6 +1219,25 @@ export function PunyaYatraApp() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {prioritizedGroups.map(renderGroupCard)}
             </div>
+          </section>
+        )}
+
+        {/* Tab: Global Discovery & Search */}
+        {activeTab === "discover" && (
+          <section className="max-w-5xl mx-auto">
+            <LotusDivider label="Discover Sacred Places Across Bharat & Beyond" />
+            <DiscoveryView onOpenGroup={(id) => setSelectedGroupId(id)} />
+          </section>
+        )}
+
+        {/* Tab: Flagship Yatra Planner */}
+        {activeTab === "planner" && (
+          <section className="max-w-5xl mx-auto">
+            <LotusDivider label="Yatra Planner · Multi-Circuit Itinerary" />
+            <YatraPlannerView
+              userLocation={state.lastLocation ?? null}
+              onNotify={showToast}
+            />
           </section>
         )}
 
@@ -1334,10 +1374,25 @@ export function PunyaYatraApp() {
           </section>
         )}
 
-        {/* Tab: Badges Trophy Wall */}
+        {/* Tab: Badges Trophy Wall & Personal Progress Dashboard */}
         {activeTab === "badges" && (
           <section>
-            <LotusDivider label="Achievement Badges · Instagram Shareable" />
+            <LotusDivider label="Your Pilgrimage Dashboard & Badges" />
+            <ProgressDashboard
+              visits={activeVisits}
+              isSignedIn={isSignedIn}
+              hideFromLeaderboard={Boolean(state.hideFromLeaderboard)}
+              onToggleLeaderboardVisibility={(hide) => {
+                setState((prev) => ({ ...prev, hideFromLeaderboard: hide }));
+                showToast(
+                  hide
+                    ? "Hidden from public leaderboard."
+                    : "Visible on active pilgrim leaderboard."
+                );
+              }}
+              pilgrimName={state.pilgrimName || userName || ""}
+              onNotify={showToast}
+            />
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {filteredBadgeGroups.map((group) => {
                 const done = group.sites.filter((s) => Boolean(activeVisits[s.id])).length;
@@ -1460,13 +1515,13 @@ export function PunyaYatraApp() {
 
           return (
             <section className="max-w-4xl mx-auto">
-              <LotusDivider label="Global Pilgrim Leaderboard" />
+              <LotusDivider label="Active Pilgrim Leaderboard" />
 
               <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
                 <p className="text-xs sm:text-sm" style={{ color: "var(--text-muted)" }}>
                   {leaderboardTotal > 0
-                    ? `Ranked across ${leaderboardTotal} active pilgrim${leaderboardTotal === 1 ? "" : "s"} by badges earned & GPS-verified shrines.`
-                    : "Pilgrims are ranked by full badges earned, then total GPS-verified shrines."}
+                    ? `Ranked across ${leaderboardTotal} active pilgrim${leaderboardTotal === 1 ? "" : "s"} (up to 100 accounts fetched) by Gold location-verified seals & check-ins.`
+                    : "Ranked across active accounts by Gold location-verified seals, then total Gold check-ins. Opted-out profiles are excluded."}
                 </p>
                 <button
                   type="button"

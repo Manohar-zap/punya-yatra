@@ -60,6 +60,10 @@ export async function GET(req: NextRequest) {
     const scored = users
       .map((u) => {
         const stored = (u.privateMetadata?.yatra ?? {}) as StoredYatraV2;
+        const isCurrentUser = Boolean(currentUserId && u.id === currentUserId);
+        // Honor user leaderboard visibility opt-out (never expose opted-out users publicly)
+        if (stored.h === 1 && !isCurrentUser) return null;
+
         const visits = expandStoredVisits(stored);
         // Anti-fake integrity: leaderboard ranks STRICTLY by live GPS-verified (Gold) check-ins only!
         const verifiedSites = Object.values(visits).filter(
@@ -80,9 +84,10 @@ export async function GET(req: NextRequest) {
           verifiedSites,
           badgesEarned,
           theme: typeof stored.t === "string" ? stored.t : "all",
-          isCurrentUser: Boolean(currentUserId && u.id === currentUserId),
+          isCurrentUser,
         };
       })
+      .filter((entry): entry is NonNullable<typeof entry> => entry !== null)
       .filter((entry) => entry.verifiedSites > 0 || entry.isCurrentUser)
       .sort((a, b) => {
         if (b.badgesEarned !== a.badgesEarned) return b.badgesEarned - a.badgesEarned;
@@ -99,14 +104,11 @@ export async function GET(req: NextRequest) {
       {
         leaderboard,
         totalPilgrims: scored.length,
+        scopeNote:
+          "Ranked across up to 100 active accounts by Gold (location-verified) seals and check-ins. Opted-out profiles are excluded.",
         updatedAt: new Date().toISOString(),
       },
-      {
-        headers: {
-          "Cache-Control": "private, no-store",
-          "X-Content-Type-Options": "nosniff",
-        },
-      }
+      { headers: NO_STORE_HEADERS }
     );
   } catch {
     return NextResponse.json(

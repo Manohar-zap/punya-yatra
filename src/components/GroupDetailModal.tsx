@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import {
   Award,
   BookmarkPlus,
+  BookOpen,
   Check,
   CheckCircle2,
   Circle,
@@ -19,6 +20,7 @@ import {
 } from "lucide-react";
 import { DEITY_FILTERS } from "@/data/pilgrimages";
 import { SHARED_MAPS_LIST_URLS } from "@/data/sharedMapsLists";
+import { getCircuitHeritage } from "@/lib/catalog";
 import { CIRCUIT_SCOPE_NOTES } from "@/lib/trust";
 import type {
   DeityCategory,
@@ -76,7 +78,9 @@ export function GroupDetailModal({
     }
   };
   const [copiedList, setCopiedList] = useState(false);
+  const [showHeritage, setShowHeritage] = useState(false);
   const sharedListUrl = SHARED_MAPS_LIST_URLS[group.id] ?? null;
+  const heritage = useMemo(() => getCircuitHeritage(group.id), [group.id]);
   const todayStr = new Date().toISOString().slice(0, 10);
 
   const handleCopyAllLocations = async () => {
@@ -338,7 +342,10 @@ export function GroupDetailModal({
               ))}
               <button
                 type="button"
-                onClick={() => setShowAllLocations((v) => !v)}
+                onClick={() => {
+                  setShowHeritage(false);
+                  setShowAllLocations((v) => !v);
+                }}
                 className={`shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold border transition cursor-pointer ${
                   showAllLocations
                     ? "bg-[#D4AF37]/25 border-[#F6D776] text-[#FDF4DF]"
@@ -348,6 +355,23 @@ export function GroupDetailModal({
                 <List className="w-3.5 h-3.5" />
                 {showAllLocations ? "Back to Checklist" : `All Locations (${totalCount})`}
               </button>
+              {heritage && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowAllLocations(false);
+                    setShowHeritage((v) => !v);
+                  }}
+                  className={`shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold border transition cursor-pointer ${
+                    showHeritage
+                      ? "bg-amber-400/25 border-amber-300 text-amber-100"
+                      : "bg-white/10 border-white/25 text-white hover:bg-white/20"
+                  }`}
+                >
+                  <BookOpen className="w-3.5 h-3.5" />
+                  Heritage
+                </button>
+              )}
             </div>
           </div>
 
@@ -399,9 +423,83 @@ export function GroupDetailModal({
           )}
         </div>
 
-        {/* Site List / All Locations Save View */}
+        {/* Site List / Heritage / All Locations Save View */}
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3.5 sm:p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-2.5">
-          {showAllLocations ? (
+          {showHeritage && heritage ? (
+            <div className="space-y-4">
+              <div className="rounded-2xl bg-black/35 border border-amber-400/30 p-4 space-y-3 text-xs sm:text-sm leading-relaxed text-white/90">
+                <div>
+                  <h3 className="font-display text-lg text-[#F6D776]">Origin &amp; Sacred Context</h3>
+                  <p className="mt-1 text-white/85">{heritage.origin}</p>
+                </div>
+                <div>
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-amber-200">
+                    Tradition vs Documented History
+                  </h4>
+                  <p className="mt-1 text-white/80">{heritage.traditionVsHistory}</p>
+                </div>
+                <div>
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-amber-200">
+                    Geographic Coverage
+                  </h4>
+                  <p className="mt-1 text-white/80">{heritage.geography}</p>
+                </div>
+                {heritage.variations && (
+                  <div>
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-amber-200">
+                      Traditional Variations
+                    </h4>
+                    <p className="mt-1 text-amber-100/90">{heritage.variations}</p>
+                  </div>
+                )}
+                {heritage.recommendedSequence && (
+                  <div>
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-amber-200">
+                      Established Sequence
+                    </h4>
+                    <p className="mt-1 text-white/85">{heritage.recommendedSequence}</p>
+                  </div>
+                )}
+                {heritage.festivals && heritage.festivals.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {heritage.festivals.map((f) => (
+                      <span
+                        key={f}
+                        className="rounded-full bg-white/10 border border-white/15 px-2.5 py-0.5 text-[11px] font-semibold text-white"
+                      >
+                        {f}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                <div className="pt-2 border-t border-white/10">
+                  <h4 className="text-[11px] font-bold uppercase tracking-wider text-white/70 mb-1.5">
+                    References &amp; Further Reading
+                  </h4>
+                  <ul className="space-y-1">
+                    {heritage.sources.map((src) => (
+                      <li key={src.title}>
+                        {src.url ? (
+                          <a
+                            href={src.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-xs text-amber-200 hover:underline"
+                          >
+                            {src.title}
+                            {src.publisher ? ` (${src.publisher})` : ""}
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        ) : (
+                          <span className="text-xs text-white/80">{src.title}</span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          ) : showAllLocations ? (
             <div className="space-y-4">
               <div className="rounded-2xl bg-black/35 border border-[#D4AF37]/30 p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">

@@ -107,6 +107,7 @@ export async function POST(req: NextRequest) {
       visits,
       pilgrimName: stored.n,
       selectedTheme: stored.t,
+      hideFromLeaderboard: stored.h === 1,
     });
 
     if (Buffer.byteLength(JSON.stringify(payload), "utf8") > MAX_METADATA_BYTES) {
@@ -189,6 +190,7 @@ export async function DELETE(req: NextRequest) {
       visits,
       pilgrimName: stored.n,
       selectedTheme: stored.t,
+      hideFromLeaderboard: stored.h === 1,
     });
 
     await client.users.updateUserMetadata(userId, {

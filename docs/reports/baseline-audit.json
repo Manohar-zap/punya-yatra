@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T04:52:02.238Z",
+  "generatedAt": "2026-12-27T05:02:52.942Z",
   "summary": {
     "totalCircuits": 44,
     "majorCircuits": 7,
@@ -18,10 +18,10 @@
     "sharedMapsListsUnlinked": 7,
     "orphanMapsKeys": 0,
     "crossCircuitOverlapClusters": 25,
-    "sameCircuitCoordClusters": 10,
+    "sameCircuitCoordClusters": 9,
     "duplicateOrSimilarNameClusters": 7,
-    "countriesCovered": 8,
-    "statesOrRegionsCovered": 44
+    "countriesCovered": 10,
+    "statesOrRegionsCovered": 43
   },
   "inferredEntityTypes": {
     "temple": 672,
@@ -33,14 +33,16 @@
     "route_waypoint": 1
   },
   "byCountry": {
-    "India": 689,
+    "India": 686,
     "Sri Lanka": 8,
-    "Nepal": 4,
+    "Nepal": 5,
     "Bangladesh": 3,
     "China": 3,
     "Pakistan": 2,
     "Pakistan-administered Kashmir": 1,
-    "Nepal / India": 1
+    "Nepal / India": 1,
+    "Nepal/India (Disputed)": 1,
+    "Tibet (China)": 1
   },
   "byDeityCategory": {
     "shiva": 367,
@@ -240,56 +242,6 @@
           "groupId": "paadal-petra",
           "id": "ppx-162",
           "name": "Agneeswarar (Thiruppugalur)"
-        }
-      ]
-    },
-    {
-      "coord": "15.133,78.717",
-      "entries": [
-        {
-          "groupId": "nava-narasimha",
-          "id": "nnr-1",
-          "name": "Jwala Narasimha"
-        },
-        {
-          "groupId": "nava-narasimha",
-          "id": "nnr-2",
-          "name": "Ahobila Narasimha"
-        },
-        {
-          "groupId": "nava-narasimha",
-          "id": "nnr-3",
-          "name": "Malola Narasimha"
-        },
-        {
-          "groupId": "nava-narasimha",
-          "id": "nnr-4",
-          "name": "Krotha (Varaha) Narasimha"
-        },
-        {
-          "groupId": "nava-narasimha",
-          "id": "nnr-5",
-          "name": "Karanja Narasimha"
-        },
-        {
-          "groupId": "nava-narasimha",
-          "id": "nnr-6",
-          "name": "Bhargava Narasimha"
-        },
-        {
-          "groupId": "nava-narasimha",
-          "id": "nnr-7",
-          "name": "Yogananda Narasimha"
-        },
-        {
-          "groupId": "nava-narasimha",
-          "id": "nnr-8",
-          "name": "Chatravata Narasimha"
-        },
-        {
-          "groupId": "nava-narasimha",
-          "id": "nnr-9",
-          "name": "Pavana Narasimha"
         }
       ]
     },
@@ -1456,7 +1408,10 @@
       "traditionalNote": "274 classic manuscripts / 276 modern standard (incl. Puthiya Pathigam: Kiliyanur & Thiruvidai Vasal)",
       "countries": [
         "India",
-        "Sri Lanka"
+        "Nepal",
+        "Nepal/India (Disputed)",
+        "Sri Lanka",
+        "Tibet (China)"
       ],
       "hasImage": true,
       "mapsListStatus": "not_linked",

@@ -69,6 +69,7 @@ export async function GET(req: NextRequest) {
           typeof stored.t === "string" && VALID_THEMES.has(stored.t)
             ? stored.t
             : undefined,
+        hideFromLeaderboard: stored.h === 1,
       },
       { headers: NO_STORE_HEADERS }
     );
@@ -155,11 +156,16 @@ export async function PUT(req: NextRequest) {
       typeof body.selectedTheme === "string" && VALID_THEMES.has(body.selectedTheme)
         ? body.selectedTheme
         : stored.t;
+    const hideFromLeaderboard =
+      typeof body.hideFromLeaderboard === "boolean"
+        ? body.hideFromLeaderboard
+        : stored.h === 1;
 
     const payload = buildStoredPayload({
       visits,
       pilgrimName,
       selectedTheme,
+      hideFromLeaderboard,
     });
 
     if (Buffer.byteLength(JSON.stringify(payload), "utf8") > MAX_METADATA_BYTES) {
