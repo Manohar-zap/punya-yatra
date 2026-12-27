@@ -867,8 +867,8 @@ export const PAADAL_PETRA_SITES: SacredSite[] = [
     "country": "India",
     "deity": "Lord Shiva",
     "deityCategory": "shiva",
-    "lat": 11.0833,
-    "lng": 79.25,
+    "lat": 10.8443,
+    "lng": 78.9565,
     "notes": "Chola Nadu (South of Kaveri)",
     "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Agneeswarar%20%28Thirukkattupalli%29%2C%20Thirukkattupalli%2C%20Thanjavur%2C%20Tamil%20Nadu%2C%20India"
   },

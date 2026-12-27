@@ -1,14 +1,38 @@
 import { NextRequest, NextResponse } from "next/server";
-import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
+import { auth } from "@clerk/nextjs/server";
+import {
+  buildRateLimitKey,
+  checkDistributedRateLimit,
+  rateLimitHeaders,
+} from "@/lib/rateLimit";
 
 export async function GET(req: NextRequest) {
-  const ip = getClientIp(req);
-  const rl = checkRateLimit(`geocode:${ip}`, 30, 60_000);
+  let userId: string | null = null;
+  try {
+    userId = (await auth()).userId;
+  } catch {
+    userId = null;
+  }
+
+  // Distinct limits for signed-in vs anonymous callers
+  const { key: rlKey, authenticated } = buildRateLimitKey("geocode", userId, req);
+  const rl = await checkDistributedRateLimit(
+    rlKey,
+    authenticated ? 45 : 20,
+    60_000
+  );
 
   if (!rl.allowed) {
     return NextResponse.json(
       { error: "Too many requests. Please wait a moment.", results: [] },
-      { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } }
+      {
+        status: 429,
+        headers: {
+          "X-Content-Type-Options": "nosniff",
+          "Cache-Control": "no-store",
+          ...rateLimitHeaders(rl),
+        },
+      }
     );
   }
 

@@ -1317,15 +1317,15 @@ export const DIVYA_DESAM_SITES: SacredSite[] = [
   {
     "id": "ddx-102",
     "name": "Thiruvaaipadi (Aayarpadi) - Sri Navamohana Krishna Perumal Temple",
-    "location": "Mathura, Uttar Pradesh, India",
+    "location": "Gokul, Mathura, Uttar Pradesh, India",
     "state": "Uttar Pradesh",
     "country": "India",
     "deity": "Lord Vishnu",
     "deityCategory": "vishnu",
-    "lat": 27.35009,
-    "lng": 80.48331,
+    "lat": 27.45,
+    "lng": 77.717,
     "notes": "Vada Nadu (North India)",
-    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Thiruvaaipadi%20%28Aayarpadi%29%20-%20Sri%20Navamohana%20Krishna%20Perumal%20Temple%2C%20Mathura%2C%20Uttar%20Pradesh%2C%20India"
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Thiruvaaipadi%20%28Aayarpadi%29%20-%20Sri%20Navamohana%20Krishna%20Perumal%20Temple%2C%20Gokul%2C%20Mathura%2C%20Uttar%20Pradesh%2C%20India"
   },
   {
     "id": "ddx-103",

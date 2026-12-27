@@ -9,7 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "audit:data": "node scripts/audit-data.mjs",
-    "test:unit": "node --test tests/unit/core.test.mjs"
+    "test:unit": "node --test tests/unit/core.test.mjs tests/unit/checkin.test.mjs tests/unit/rateLimit.test.mjs"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.15.3",

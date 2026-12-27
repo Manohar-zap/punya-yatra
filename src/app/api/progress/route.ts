@@ -1,6 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth, clerkClient } from "@clerk/nextjs/server";
-import { checkRateLimit } from "@/lib/rateLimit";
+import {
+  buildRateLimitKey,
+  checkDistributedRateLimit,
+  rateLimitHeaders,
+} from "@/lib/rateLimit";
+import {
+  applyProgressVisitUpdates,
+  MAX_METADATA_BYTES,
+  stripControlChars,
+} from "@/lib/checkinValidation";
 import {
   buildStoredPayload,
   expandStoredVisits,
@@ -21,16 +30,30 @@ const VALID_THEMES = new Set([
   "navagraha",
 ]);
 
-const MAX_METADATA_BYTES = 7800;
+const NO_STORE_HEADERS = {
+  "Cache-Control": "no-store, private",
+  "X-Content-Type-Options": "nosniff",
+};
 
-function stripCtrl(s: string): string {
-  return s.replace(/[\u0000-\u001F\u007F]/g, "").trim();
-}
-
-export async function GET() {
+export async function GET(req: NextRequest) {
   const { userId } = await auth();
   if (!userId) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json(
+      { error: "Unauthorized" },
+      { status: 401, headers: NO_STORE_HEADERS }
+    );
+  }
+
+  const { key: getKey } = buildRateLimitKey("progress-get", userId, req);
+  const rl = await checkDistributedRateLimit(getKey, 60, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Too many requests. Please wait a moment." },
+      {
+        status: 429,
+        headers: { ...NO_STORE_HEADERS, ...rateLimitHeaders(rl) },
+      }
+    );
   }
 
   try {
@@ -47,106 +70,86 @@ export async function GET() {
             ? stored.t
             : undefined,
       },
-      {
-        headers: {
-          "Cache-Control": "no-store, private",
-          "X-Content-Type-Options": "nosniff",
-        },
-      }
+      { headers: NO_STORE_HEADERS }
     );
   } catch {
     return NextResponse.json(
       { error: "Unable to load saved progress" },
-      { status: 500 }
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
 }
 
-function normalizePastDate(raw: unknown): string {
-  const todayIso = new Date().toISOString().slice(0, 10);
-  if (typeof raw !== "string") return `${todayIso}T00:00:00.000Z`;
-  const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if (!m) return `${todayIso}T00:00:00.000Z`;
-  const dateOnly = `${m[1]}-${m[2]}-${m[3]}`;
-  if (dateOnly < "2000-01-01" || dateOnly > todayIso) {
-    return `${todayIso}T00:00:00.000Z`;
-  }
-  return `${dateOnly}T00:00:00.000Z`;
-}
-
 // PUT /api/progress updates preferences (name, theme), notes on ANY saved visit,
-// AND lets users log/edit UNVERIFIED (Silver) past visits with editable dates.
-// Gold (verifiedByGps: true) check-ins MUST pass live GPS geofencing via POST /api/checkin
-// and their date can NEVER be modified here!
+// AND lets users log/edit unverified (Silver) past visits with editable dates.
+// Gold (verifiedByGps: true) check-ins MUST pass server-side location validation via POST /api/checkin
+// and their timestamp and verification status can NEVER be modified here.
 export async function PUT(req: NextRequest) {
   const { userId } = await auth();
   if (!userId) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json(
+      { error: "Unauthorized" },
+      { status: 401, headers: NO_STORE_HEADERS }
+    );
   }
 
-  const rl = checkRateLimit(`progress:${userId}`, 40, 60_000);
+  const { key: putKey } = buildRateLimitKey("progress-put", userId, req);
+  const rl = await checkDistributedRateLimit(putKey, 40, 60_000);
   if (!rl.allowed) {
     return NextResponse.json(
       { error: "Too many updates. Please wait a moment." },
-      { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } }
+      {
+        status: 429,
+        headers: {
+          ...NO_STORE_HEADERS,
+          ...rateLimitHeaders(rl),
+        },
+      }
+    );
+  }
+
+  let rawBody: unknown;
+  try {
+    rawBody = await req.json();
+  } catch {
+    return NextResponse.json(
+      { error: "Malformed JSON request body." },
+      { status: 400, headers: NO_STORE_HEADERS }
+    );
+  }
+
+  if (!rawBody || typeof rawBody !== "object" || Array.isArray(rawBody)) {
+    return NextResponse.json(
+      { error: "Invalid request payload." },
+      { status: 400, headers: NO_STORE_HEADERS }
     );
   }
 
   try {
-    const body = (await req.json()) as Record<string, unknown>;
+    const body = rawBody as Record<string, unknown>;
     const client = await clerkClient();
     const user = await client.users.getUser(userId);
     const stored = (user.privateMetadata?.yatra ?? {}) as StoredYatraV2;
-    const visits = expandStoredVisits(stored);
+    let visits = expandStoredVisits(stored);
 
-    if (
-      body.visits &&
-      typeof body.visits === "object" &&
-      !Array.isArray(body.visits)
-    ) {
-      const incoming = body.visits as Record<string, unknown>;
-      for (const [id, inc] of Object.entries(incoming)) {
-        if (!VALID_SITE_IDS.has(id)) continue;
-        if (!inc || typeof inc !== "object" || Array.isArray(inc)) continue;
-        const rec = inc as Record<string, unknown>;
-        const note =
-          typeof rec.note === "string"
-            ? stripCtrl(rec.note).slice(0, 140)
-            : "";
-
-        const existing = visits[id];
-        if (existing?.verifiedByGps === true) {
-          // Gold GPS-verified visit: ONLY allow editing note (never alter date or verified flag)
-          if (note) {
-            existing.note = note;
-          } else {
-            delete existing.note;
-          }
-        } else if (existing) {
-          // Silver unverified visit: allow updating date & note (force verifiedByGps: false)
-          existing.verifiedByGps = false;
-          if (typeof rec.visitedAt === "string") {
-            existing.visitedAt = normalizePastDate(rec.visitedAt);
-          }
-          if (note) {
-            existing.note = note;
-          } else {
-            delete existing.note;
-          }
-        } else if (rec.verifiedByGps === false) {
-          // New Silver self-logged past visit (strictly NEVER allowed to set verifiedByGps: true)
-          visits[id] = {
-            visitedAt: normalizePastDate(rec.visitedAt),
-            verifiedByGps: false,
-            ...(note ? { note } : {}),
-          };
-        }
+    if (body.visits !== undefined) {
+      const updated = applyProgressVisitUpdates(
+        visits,
+        body.visits,
+        VALID_SITE_IDS
+      );
+      if (!updated.ok) {
+        return NextResponse.json(
+          { error: updated.error },
+          { status: updated.status, headers: NO_STORE_HEADERS }
+        );
       }
+      visits = updated.visits;
     }
 
     const pilgrimName =
       typeof body.pilgrimName === "string"
-        ? stripCtrl(body.pilgrimName).slice(0, 32)
+        ? stripControlChars(body.pilgrimName).slice(0, 32)
         : stored.n;
     const selectedTheme =
       typeof body.selectedTheme === "string" && VALID_THEMES.has(body.selectedTheme)
@@ -165,7 +168,7 @@ export async function PUT(req: NextRequest) {
           error:
             "Your reflections exceeded cloud storage capacity. Please shorten a few notes.",
         },
-        { status: 413 }
+        { status: 413, headers: NO_STORE_HEADERS }
       );
     }
 
@@ -175,17 +178,12 @@ export async function PUT(req: NextRequest) {
 
     return NextResponse.json(
       { ok: true, savedCount: Object.keys(visits).length },
-      {
-        headers: {
-          "Cache-Control": "no-store, private",
-          "X-Content-Type-Options": "nosniff",
-        },
-      }
+      { headers: NO_STORE_HEADERS }
     );
   } catch {
     return NextResponse.json(
       { error: "Unable to save preferences" },
-      { status: 500 }
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
 }

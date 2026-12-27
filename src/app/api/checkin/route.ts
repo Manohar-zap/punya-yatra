@@ -1,8 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import { ALL_SITES } from "@/data/pilgrimages";
-import { haversineKm } from "@/lib/geo";
-import { checkRateLimit } from "@/lib/rateLimit";
+import {
+  buildRateLimitKey,
+  checkDistributedRateLimit,
+  rateLimitHeaders,
+} from "@/lib/rateLimit";
+import {
+  MAX_METADATA_BYTES,
+  validateCheckinRequest,
+} from "@/lib/checkinValidation";
 import {
   buildStoredPayload,
   expandStoredVisits,
@@ -11,89 +18,88 @@ import {
 
 const SITE_MAP = new Map(ALL_SITES.map((s) => [s.id, s]));
 
-// Strict anti-spoofing geofence radii
-const DIRECT_RADIUS_KM = 3;
-const MAX_CHECKIN_RADIUS_KM = 10;
-const MAX_ACCEPTABLE_ACCURACY_M = 5000;
-const MAX_METADATA_BYTES = 7800;
+// Per-instance in-flight guard against simultaneous double-submit replay clicks
+// (distributed cross-instance protection is handled in Phase 2).
+const inFlightCheckins = new Set<string>();
+
+const NO_STORE_HEADERS = {
+  "Cache-Control": "no-store, private",
+  "X-Content-Type-Options": "nosniff",
+};
 
 export async function POST(req: NextRequest) {
   const { userId } = await auth();
   if (!userId) {
-    return NextResponse.json({ error: "Sign in required." }, { status: 401 });
-  }
-
-  const rl = checkRateLimit(`checkin:${userId}`, 20, 60_000);
-  if (!rl.allowed) {
     return NextResponse.json(
-      { error: "Too many check-in attempts. Please wait a moment." },
-      { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } }
+      { error: "Sign in required." },
+      { status: 401, headers: NO_STORE_HEADERS }
     );
   }
 
+  const { key: rlKey } = buildRateLimitKey("checkin-post", userId, req);
+  const rl = await checkDistributedRateLimit(rlKey, 20, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Too many check-in attempts. Please wait a moment." },
+      {
+        status: 429,
+        headers: {
+          ...NO_STORE_HEADERS,
+          ...rateLimitHeaders(rl),
+        },
+      }
+    );
+  }
+
+  let rawBody: unknown;
   try {
-    const body = (await req.json()) as Record<string, unknown>;
-    const siteId = typeof body.siteId === "string" ? body.siteId : "";
-    const lat = Number(body.lat);
-    const lng = Number(body.lng);
-    const accuracy =
-      typeof body.accuracy === "number" && Number.isFinite(body.accuracy)
-        ? body.accuracy
-        : null;
+    rawBody = await req.json();
+  } catch {
+    return NextResponse.json(
+      { error: "Malformed JSON request body." },
+      { status: 400, headers: NO_STORE_HEADERS }
+    );
+  }
 
-    const site = SITE_MAP.get(siteId);
-    if (!site) {
-      return NextResponse.json({ error: "Unknown sacred site." }, { status: 400 });
-    }
+  const rawSiteId =
+    rawBody && typeof rawBody === "object" && !Array.isArray(rawBody)
+      ? typeof (rawBody as Record<string, unknown>).siteId === "string"
+        ? ((rawBody as Record<string, unknown>).siteId as string).trim()
+        : ""
+      : "";
+  const lockKey = rawSiteId ? `${userId}:${rawSiteId}` : null;
 
-    if (
-      !Number.isFinite(lat) ||
-      !Number.isFinite(lng) ||
-      lat < -90 ||
-      lat > 90 ||
-      lng < -180 ||
-      lng > 180
-    ) {
-      return NextResponse.json(
-        { error: "Invalid live GPS coordinates." },
-        { status: 400 }
-      );
-    }
+  if (lockKey && inFlightCheckins.has(lockKey)) {
+    return NextResponse.json(
+      {
+        ok: false,
+        duplicate: true,
+        error: "A check-in for this shrine is already being processed.",
+      },
+      { status: 409, headers: NO_STORE_HEADERS }
+    );
+  }
 
-    if (accuracy !== null && accuracy > MAX_ACCEPTABLE_ACCURACY_M) {
-      return NextResponse.json(
-        {
-          error:
-            "GPS accuracy is too low right now. Move outdoors or enable high-accuracy location and try again.",
-          accuracy,
-        },
-        { status: 422 }
-      );
-    }
+  if (lockKey) inFlightCheckins.add(lockKey);
 
-    const distanceKm = haversineKm(lat, lng, site.lat, site.lng);
-
-    if (distanceKm > MAX_CHECKIN_RADIUS_KM) {
-      return NextResponse.json(
-        {
-          verified: false,
-          distanceKm: Number(distanceKm.toFixed(2)),
-          maxRadiusKm: MAX_CHECKIN_RADIUS_KM,
-          error: `You are ${distanceKm < 10 ? distanceKm.toFixed(1) : Math.round(distanceKm)} km away from ${site.name}. You must be within ${MAX_CHECKIN_RADIUS_KM} km to verify this check-in.`,
-        },
-        { status: 403 }
-      );
-    }
-
+  try {
     const client = await clerkClient();
     const user = await client.users.getUser(userId);
     const stored = (user.privateMetadata?.yatra ?? {}) as StoredYatraV2;
     const visits = expandStoredVisits(stored);
-    const nowIso = new Date().toISOString();
 
-    visits[siteId] = {
-      ...(visits[siteId] ?? {}),
-      visitedAt: nowIso,
+    const validation = validateCheckinRequest(rawBody, SITE_MAP, visits);
+    if (!validation.ok) {
+      return NextResponse.json(validation.body, {
+        status: validation.status,
+        headers: NO_STORE_HEADERS,
+      });
+    }
+
+    // Raw coordinates are discarded immediately after validation (never stored or logged).
+    visits[validation.site.id] = {
+      ...(visits[validation.site.id] ?? {}),
+      visitedAt: validation.visitedAt,
       verifiedByGps: true,
     };
 
@@ -109,7 +115,7 @@ export async function POST(req: NextRequest) {
           error:
             "Cloud reflection storage is full. Please shorten a few reflection notes.",
         },
-        { status: 413 }
+        { status: 413, headers: NO_STORE_HEADERS }
       );
     }
 
@@ -121,35 +127,55 @@ export async function POST(req: NextRequest) {
       {
         ok: true,
         verified: true,
-        directZone: distanceKm <= DIRECT_RADIUS_KM,
-        distanceKm: Number(distanceKm.toFixed(2)),
-        visitedAt: nowIso,
+        verificationMethod: validation.verificationMethod,
+        directZone: validation.directZone,
+        distanceKm: validation.distanceKm,
+        accuracy: validation.accuracyM,
+        visitedAt: validation.visitedAt,
         verifiedByGps: true,
       },
-      {
-        headers: {
-          "Cache-Control": "no-store, private",
-          "X-Content-Type-Options": "nosniff",
-        },
-      }
+      { headers: NO_STORE_HEADERS }
     );
   } catch {
     return NextResponse.json(
-      { error: "Unable to verify check-in right now." },
-      { status: 500 }
+      { error: "Unable to complete location check-in right now." },
+      { status: 500, headers: NO_STORE_HEADERS }
     );
+  } finally {
+    if (lockKey) inFlightCheckins.delete(lockKey);
   }
 }
 
 export async function DELETE(req: NextRequest) {
   const { userId } = await auth();
   if (!userId) {
-    return NextResponse.json({ error: "Sign in required." }, { status: 401 });
+    return NextResponse.json(
+      { error: "Sign in required." },
+      { status: 401, headers: NO_STORE_HEADERS }
+    );
   }
 
-  const siteId = req.nextUrl.searchParams.get("siteId") ?? "";
+  const { key: delKey } = buildRateLimitKey("checkin-del", userId, req);
+  const rl = await checkDistributedRateLimit(delKey, 20, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Too many removal requests. Please wait a moment." },
+      {
+        status: 429,
+        headers: {
+          ...NO_STORE_HEADERS,
+          ...rateLimitHeaders(rl),
+        },
+      }
+    );
+  }
+
+  const siteId = (req.nextUrl.searchParams.get("siteId") ?? "").trim();
   if (!SITE_MAP.has(siteId)) {
-    return NextResponse.json({ error: "Unknown sacred site." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Unknown sacred site." },
+      { status: 400, headers: NO_STORE_HEADERS }
+    );
   }
 
   try {
@@ -171,12 +197,12 @@ export async function DELETE(req: NextRequest) {
 
     return NextResponse.json(
       { ok: true, removed: siteId },
-      { headers: { "Cache-Control": "no-store, private" } }
+      { headers: NO_STORE_HEADERS }
     );
   } catch {
     return NextResponse.json(
       { error: "Unable to remove check-in." },
-      { status: 500 }
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
 }

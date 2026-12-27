@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import { PILGRIMAGE_GROUPS } from "@/data/pilgrimages";
-import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
+import {
+  buildRateLimitKey,
+  checkDistributedRateLimit,
+  rateLimitHeaders,
+} from "@/lib/rateLimit";
 import {
   expandStoredVisits,
   type StoredYatraV2,
@@ -17,17 +21,35 @@ export interface LeaderboardEntry {
   isCurrentUser: boolean;
 }
 
-export async function GET(req: NextRequest) {
-  const rl = checkRateLimit(`leaderboard:${getClientIp(req)}`, 30, 60_000);
-  if (!rl.allowed) {
-    return NextResponse.json(
-      { error: "Too many requests. Please wait a moment.", leaderboard: [] },
-      { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } }
-    );
-  }
+const NO_STORE_HEADERS = {
+  "Cache-Control": "private, no-store",
+  "X-Content-Type-Options": "nosniff",
+};
 
+export async function GET(req: NextRequest) {
   try {
     const { userId: currentUserId } = await auth();
+    // Stricter limit for unauthenticated callers to protect Clerk API quota
+    const { key: rlKey, authenticated } = buildRateLimitKey(
+      "leaderboard",
+      currentUserId,
+      req
+    );
+    const rl = await checkDistributedRateLimit(
+      rlKey,
+      authenticated ? 40 : 15,
+      60_000
+    );
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Too many requests. Please wait a moment.", leaderboard: [] },
+        {
+          status: 429,
+          headers: { ...NO_STORE_HEADERS, ...rateLimitHeaders(rl) },
+        }
+      );
+    }
+
     const client = await clerkClient();
 
     // Fetch up to 100 users from Clerk (never expose emails, IDs, notes, or private metadata!)

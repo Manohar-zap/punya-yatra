@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T04:30:05.549Z",
+  "generatedAt": "2026-12-27T04:52:02.238Z",
   "summary": {
     "totalCircuits": 44,
     "majorCircuits": 7,
@@ -8,15 +8,29 @@
     "uniqueSiteIds": 711,
     "duplicateIds": 0,
     "invalidCoordinates": 0,
+    "integerPlaceholderCoordinates": 1,
     "missingRequiredFields": 0,
+    "missingCircuitMembership": 0,
+    "invalidEntityTypes": 0,
     "missingArtworkFiles": 0,
+    "recordsMissingStructuredSources": 711,
     "sharedMapsListsLinked": 37,
     "sharedMapsListsUnlinked": 7,
     "orphanMapsKeys": 0,
     "crossCircuitOverlapClusters": 25,
-    "sameCircuitCoordClusters": 12,
+    "sameCircuitCoordClusters": 10,
+    "duplicateOrSimilarNameClusters": 7,
     "countriesCovered": 8,
     "statesOrRegionsCovered": 44
+  },
+  "inferredEntityTypes": {
+    "temple": 672,
+    "city": 11,
+    "mountain": 8,
+    "lake": 7,
+    "river": 7,
+    "tirtha": 5,
+    "route_waypoint": 1
   },
   "byCountry": {
     "India": 689,
@@ -43,8 +57,18 @@
   },
   "duplicateIds": [],
   "invalidCoords": [],
+  "placeholderCoords": [
+    {
+      "groupId": "paadal-petra",
+      "id": "ppx-274",
+      "name": "Kailasanathar (Indraneela Parvatham)",
+      "lat": 30,
+      "lng": 82
+    }
+  ],
   "missingFields": [],
   "missingImages": [],
+  "invalidEntityTypes": [],
   "orphanMapsKeys": [],
   "unlinkedMapsCircuits": [
     {
@@ -160,21 +184,6 @@
       ]
     },
     {
-      "coord": "27.350,80.483",
-      "entries": [
-        {
-          "groupId": "divya-desams",
-          "id": "ddx-97",
-          "name": "Thiru Naimisaranyam - Sri Devaraja Perumal Temple"
-        },
-        {
-          "groupId": "divya-desams",
-          "id": "ddx-102",
-          "name": "Thiruvaaipadi (Aayarpadi) - Sri Navamohana Krishna Perumal Temple"
-        }
-      ]
-    },
-    {
       "coord": "11.017,79.467",
       "entries": [
         {
@@ -186,21 +195,6 @@
           "groupId": "paadal-petra",
           "id": "ppx-70",
           "name": "Apatsakayeswarar (Aaduthurai)"
-        }
-      ]
-    },
-    {
-      "coord": "11.083,79.250",
-      "entries": [
-        {
-          "groupId": "paadal-petra",
-          "id": "ppx-45",
-          "name": "Aranyeswarar (Thirukkattupalli)"
-        },
-        {
-          "groupId": "paadal-petra",
-          "id": "ppx-67",
-          "name": "Agneeswarar (Thirukkattupalli)"
         }
       ]
     },
@@ -311,6 +305,135 @@
           "groupId": "ashta-bhairava",
           "id": "abh-6",
           "name": "Krodh Bhairav (Kamachha)"
+        }
+      ]
+    }
+  ],
+  "duplicateNameCandidates": [
+    {
+      "normalizedName": "kedarnath",
+      "sameCircuit": false,
+      "entries": [
+        {
+          "groupId": "jyotirlingas",
+          "id": "jyo-5",
+          "name": "Kedarnath"
+        },
+        {
+          "groupId": "chota-char-dham",
+          "id": "ccd-3",
+          "name": "Kedarnath Temple"
+        },
+        {
+          "groupId": "pancha-kedar",
+          "id": "pk-1",
+          "name": "Kedarnath"
+        }
+      ]
+    },
+    {
+      "normalizedName": "ramanathaswamy",
+      "sameCircuit": false,
+      "entries": [
+        {
+          "groupId": "jyotirlingas",
+          "id": "jyo-11",
+          "name": "Ramanathaswamy"
+        },
+        {
+          "groupId": "char-dham",
+          "id": "cd-4",
+          "name": "Ramanathaswamy Temple"
+        }
+      ]
+    },
+    {
+      "normalizedName": "badrinath",
+      "sameCircuit": false,
+      "entries": [
+        {
+          "groupId": "char-dham",
+          "id": "cd-1",
+          "name": "Badrinath Temple"
+        },
+        {
+          "groupId": "chota-char-dham",
+          "id": "ccd-4",
+          "name": "Badrinath Temple"
+        },
+        {
+          "groupId": "sapta-badri",
+          "id": "sb-1",
+          "name": "Badrinath"
+        },
+        {
+          "groupId": "swayam-vyakta-vishnu",
+          "id": "svv-7",
+          "name": "Badrinath"
+        }
+      ]
+    },
+    {
+      "normalizedName": "dwarkadhish",
+      "sameCircuit": false,
+      "entries": [
+        {
+          "groupId": "char-dham",
+          "id": "cd-2",
+          "name": "Dwarkadhish Temple"
+        },
+        {
+          "groupId": "pancha-dwarka",
+          "id": "pd-1",
+          "name": "Dwarkadhish Temple"
+        }
+      ]
+    },
+    {
+      "normalizedName": "amirthakadeswarar thirukadaiyur",
+      "sameCircuit": false,
+      "entries": [
+        {
+          "groupId": "ashta-veeratta",
+          "id": "ave-7",
+          "name": "Amirthakadeswarar (Thirukadaiyur)"
+        },
+        {
+          "groupId": "paadal-petra",
+          "id": "ppx-163",
+          "name": "Amirthakadeswarar (Thirukadaiyur)"
+        }
+      ]
+    },
+    {
+      "normalizedName": "ramanathaswamy rameswaram",
+      "sameCircuit": false,
+      "entries": [
+        {
+          "groupId": "paadal-petra",
+          "id": "ppx-205",
+          "name": "Ramanathaswamy (Rameswaram)"
+        },
+        {
+          "groupId": "ramayana-circuit",
+          "id": "ram-8",
+          "name": "Ramanathaswamy (Rameswaram)"
+        }
+      ]
+    },
+    {
+      "normalizedName": "brahma sarovar kurukshetra",
+      "sameCircuit": false,
+      "entries": [
+        {
+          "groupId": "krishna-circuit",
+          "id": "krs-7",
+          "name": "Brahma Sarovar (Kurukshetra)"
+        },
+        {
+          "groupId": "brahma-yatras",
+          "id": "brh-7",
+          "name": "Brahma Sarovar (Kurukshetra)"
         }
       ]
     }
@@ -786,7 +909,7 @@
         "shiva"
       ],
       "loadedSites": 12,
-      "traditionalNote": "12 traditional",
+      "traditionalNote": "12 traditional (regional claims exist for Vaidyanath/Nageshwar/Bhimashankar)",
       "countries": [
         "India"
       ],
@@ -826,7 +949,7 @@
         "shiva"
       ],
       "loadedSites": 4,
-      "traditionalNote": "4 traditional",
+      "traditionalNote": "4 traditional (pan-India Adi Shankaracharya quartet)",
       "countries": [
         "India"
       ],
@@ -844,7 +967,7 @@
         "rivers"
       ],
       "loadedSites": 4,
-      "traditionalNote": "4 traditional",
+      "traditionalNote": "4 traditional (Uttarakhand Himalayan circuit)",
       "countries": [
         "India"
       ],
@@ -863,7 +986,7 @@
         "rivers"
       ],
       "loadedSites": 7,
-      "traditionalNote": "7 traditional",
+      "traditionalNote": "7 traditional sacred cities",
       "countries": [
         "India"
       ],
@@ -879,7 +1002,7 @@
         "rivers"
       ],
       "loadedSites": 4,
-      "traditionalNote": "4 traditional",
+      "traditionalNote": "4 traditional sacred cities",
       "countries": [
         "India"
       ],
@@ -895,7 +1018,7 @@
         "rivers"
       ],
       "loadedSites": 5,
-      "traditionalNote": "5 traditional",
+      "traditionalNote": "5 traditional sacred lakes",
       "countries": [
         "China",
         "India"
@@ -976,7 +1099,7 @@
         "rivers"
       ],
       "loadedSites": 5,
-      "traditionalNote": "5 traditional",
+      "traditionalNote": "5 traditional river confluences",
       "countries": [
         "India"
       ],
@@ -1313,7 +1436,7 @@
         "vishnu"
       ],
       "loadedSites": 106,
-      "traditionalNote": "108 traditional (incl. 2 celestial realms)",
+      "traditionalNote": "108 traditional (106 earthly loaded + 2 celestial realms: Thiruppaarkadal & Paramapadam)",
       "countries": [
         "India",
         "Nepal"
@@ -1330,7 +1453,7 @@
         "shiva"
       ],
       "loadedSites": 276,
-      "traditionalNote": "274–276 traditional (canon varies by edition)",
+      "traditionalNote": "274 classic manuscripts / 276 modern standard (incl. Puthiya Pathigam: Kiliyanur & Thiruvidai Vasal)",
       "countries": [
         "India",
         "Sri Lanka"
@@ -1460,7 +1583,7 @@
         "rivers"
       ],
       "loadedSites": 7,
-      "traditionalNote": "Curated / regional count",
+      "traditionalNote": "7 traditional sacred rivers",
       "countries": [
         "India"
       ],

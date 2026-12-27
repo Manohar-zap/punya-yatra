@@ -19,6 +19,7 @@ import { GPS_INTEGRITY_NOTE } from "@/lib/trust";
 
 const DIRECT_RADIUS_KM = 3;
 const MAX_RADIUS_KM = 10;
+const MAX_ACCURACY_M = 5000;
 
 interface GpsVerifyModalProps {
   site: SacredSite;
@@ -64,9 +65,29 @@ export function GpsVerifyModal({
       async (pos) => {
         const lat = pos.coords.latitude;
         const lng = pos.coords.longitude;
-        const accuracy = Number.isFinite(pos.coords.accuracy)
-          ? pos.coords.accuracy
-          : null;
+        const accuracy = pos.coords.accuracy;
+
+        if (
+          typeof accuracy !== "number" ||
+          !Number.isFinite(accuracy) ||
+          accuracy <= 0
+        ) {
+          setState({
+            status: "error",
+            message:
+              "Your device did not return a valid GPS accuracy reading. Move outdoors and retry, or record this visit as Silver.",
+          });
+          return;
+        }
+
+        if (accuracy > MAX_ACCURACY_M) {
+          setState({
+            status: "error",
+            message: `GPS signal accuracy (±${Math.round(accuracy)} m) is too coarse right now (max ${MAX_ACCURACY_M} m). Step outdoors and retry, or log a Silver past visit.`,
+          });
+          return;
+        }
+
         const estDist = haversineKm(lat, lng, site.lat, site.lng);
 
         if (estDist > MAX_RADIUS_KM) {
@@ -74,7 +95,7 @@ export function GpsVerifyModal({
             status: "too_far",
             distanceKm: estDist,
             accuracy,
-            message: `You are ${formatDistance(estDist)} away from ${site.name}. You must be within ${MAX_RADIUS_KM} km to confirm your darshan check-in.`,
+            message: `You are ${formatDistance(estDist)} away from ${site.name}. Location-based check-in requires being within ${MAX_RADIUS_KM} km.`,
           });
           return;
         }
@@ -94,11 +115,28 @@ export function GpsVerifyModal({
           });
           const data = (await res.json()) as {
             ok?: boolean;
+            duplicate?: boolean;
+            alreadyVerified?: boolean;
             distanceKm?: number;
             directZone?: boolean;
             visitedAt?: string;
             error?: string;
           };
+
+          if (res.status === 409 && data.alreadyVerified) {
+            setState({
+              status: "success",
+              distanceKm: estDist,
+              directZone: estDist <= DIRECT_RADIUS_KM,
+            });
+            onVerified({
+              siteId: site.id,
+              visitedAt: data.visitedAt ?? new Date().toISOString(),
+              distanceKm: estDist,
+              directZone: estDist <= DIRECT_RADIUS_KM,
+            });
+            return;
+          }
 
           if (!res.ok || !data.ok) {
             if (res.status === 403 && typeof data.distanceKm === "number") {
@@ -108,7 +146,7 @@ export function GpsVerifyModal({
                 accuracy,
                 message:
                   data.error ||
-                  `You must be within ${MAX_RADIUS_KM} km of ${site.name} to verify.`,
+                  `You must be within ${MAX_RADIUS_KM} km of ${site.name} for a location-based check-in.`,
               });
             } else {
               setState({
@@ -218,13 +256,16 @@ export function GpsVerifyModal({
             <div className="space-y-3">
               <CheckCircle2 className="w-12 h-12 mx-auto text-emerald-400" />
               <p className="font-display text-2xl text-emerald-300">
-                Darshan Verified!
+                Location Check Recorded!
               </p>
               <p className="text-xs text-white/85">
-                Confirmed live at{" "}
+                Device location confirmed at{" "}
                 <strong>{formatDistance(state.distanceKm)}</strong> from{" "}
                 {site.name}
-                {state.directZone ? " • Direct Temple Zone (≤3 km)" : " • Within 10 km radius"}.
+                {state.directZone ? " • Direct Zone (≤3 km)" : " • Within 10 km radius"}.
+              </p>
+              <p className="text-[10px] leading-relaxed text-white/60">
+                {GPS_INTEGRITY_NOTE}
               </p>
             </div>
           )}

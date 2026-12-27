@@ -24,19 +24,27 @@ flowchart LR
 | Shared Google Maps lists | Static TS map (`src/data/sharedMapsLists.ts`) | Public | 37 linked `maps.app.goo.gl` lists; 7 circuits use per-site fallback links. |
 | Authenticated visits, dates, notes, theme | Clerk `privateMetadata.yatra` | Private (per user) | Compact Base64 bitmasks (`b` = Gold, `u` = Silver), ~7.8 KB cap. |
 | Guest location & UI preferences | Browser `localStorage` | Device-local | Read-only browsing; no visit check-ins allowed while signed out. |
-| Rate-limit counters | In-memory `Map` (`src/lib/rateLimit.ts`) | Per serverless instance | **Known limitation:** not shared across concurrent Vercel instances. |
+| Rate-limit counters | Optional Upstash Redis REST (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`) with safe in-memory `Map` fallback (`src/lib/rateLimit.ts`) | Server-side only (hashed keys) | **Fallback limitation:** when Upstash env vars are unset or unreachable, the in-memory `Map` is per serverless instance only and does not synchronize across concurrent instances or cold starts. |
 
 ## 3. API Contracts
 
 | Endpoint | Auth | Rate Limit | Behavior |
 | --- | --- | --- | --- |
-| `POST /api/checkin` | Required (`401`) | `20/min/user` | Validates `siteId`, `lat`/`lng` bounds, `accuracy <= 5000 m`, Haversine distance `<= 10 km` (`<= 3 km` direct zone). Sets `verifiedByGps: true` and server timestamp. |
-| `DELETE /api/checkin?siteId=` | Required (`401`) | — (add in Phase 5) | Removes either Gold or Silver visit record for `siteId`. |
-| `GET /api/progress` | Required (`401`) | — | Expands bitmasks and returns visits, `pilgrimName`, `selectedTheme`. |
+| `POST /api/checkin` | Required (`401`) | `20/min/user` | Validates `siteId`, strict finite `lat`/`lng`, finite `0 < accuracy <= 5000 m`, Haversine distance `<= 10 km` (`<= 3 km` direct zone). Returns `409` on duplicate/in-flight check-ins. Sets `verifiedByGps: true` and server timestamp. |
+| `DELETE /api/checkin?siteId=` | Required (`401`) | `20/min/user` | Removes either Gold or Silver visit record for `siteId`. |
+| `GET /api/progress` | Required (`401`) | `60/min/user` | Expands bitmasks and returns visits, `pilgrimName`, `selectedTheme`. |
 | `PUT /api/progress` | Required (`401`) | `40/min/user` | Updates preferences, notes on any visit, and creates/edits **Silver (`verifiedByGps: false`)** visits with dates clamped `2000-01-01..today`. Gold dates & verification flags are strictly locked. |
-| `GET /api/leaderboard` | Optional | `30/min/IP` | Fetches up to 100 Clerk users; returns only `rank`, `name`, `avatar`, `verifiedSites`, `badgesEarned`, `theme`, `isCurrentUser`. Ranks strictly by Gold visits/badges. |
-| `GET /api/geocode?q=` | Public | `30/min/IP` | Proxies Nominatim search (`2..120` chars), caches 1 h (`s-maxage=3600`). |
+| `GET /api/leaderboard` | Optional | `40/min/user` (auth) · `15/min/IP` (anon) | Fetches up to 100 Clerk users; returns only `rank`, `name`, `avatar`, `verifiedSites`, `badgesEarned`, `theme`, `isCurrentUser`. Ranks strictly by Gold visits/badges. |
+| `GET /api/geocode?q=` | Optional | `45/min/user` (auth) · `20/min/IP` (anon) | Proxies Nominatim search (`2..120` chars), caches 1 h (`s-maxage=3600`). |
 | `GET /api/og/[groupId]` | Public | CDN cached | Renders `1200x630` PNG card (`gold`, `mixed`, or `silver`) with local Kangra artwork. |
+
+### Optional Free-Tier Distributed Rate Limiting (Upstash Redis)
+To enforce global rate limits across all Vercel serverless instances without adding npm dependencies or paid services:
+1. Create a free Upstash Redis database (via Vercel Marketplace or Upstash Console — 10k commands/day free tier).
+2. Add **server-only** environment variables in Vercel (never prefix with `NEXT_PUBLIC_`):
+   - `UPSTASH_REDIS_REST_URL` (`https://...upstash.io`)
+   - `UPSTASH_REDIS_REST_TOKEN`
+3. Redeploy. `src/lib/rateLimit.ts` activates Upstash automatically via atomic `INCR` + `PEXPIRE NX` + `PTTL` REST pipeline calls (`1500 ms` timeout) and falls back safely to in-memory limiting if unreachable.
 
 ## 4. Known Baseline Gaps & Risk Register
 
