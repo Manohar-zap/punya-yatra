@@ -45,7 +45,6 @@ const {
 } = loadTs(path.join(ROOT, "src/lib/festivalCalendar.ts"));
 const {
   buildCircuitOfflinePack,
-  buildPlanOfflinePack,
   isPackOutdated,
   formatBytes,
   getOfflineStorageStats,
@@ -122,22 +121,6 @@ test("Offline Yatra packs build accurately, detect outdated counts, and persist/
   assert.equal(isPackOutdated({ ...pack, siteCount: 11 }), true);
   assert.equal(isPackOutdated({ ...pack, version: "0.0.1" }), true);
 
-  const planPack = buildPlanOfflinePack({
-    id: "pl-test-1",
-    name: "Weekend Shiva Yatra",
-    startLabel: "Pune",
-    startLat: 18.5204,
-    startLng: 73.8567,
-    days: 2,
-    siteIds: ["jyo-1", "jyo-5"],
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  });
-  assert.ok(planPack);
-  assert.equal(planPack.kind, "plan");
-  assert.equal(planPack.siteCount, 2);
-  assert.ok(typeof planPack.sites[0].legStraightLineKm === "number");
-
   // Mock browser window, localStorage, and Cache Storage
   const store = new Map();
   const cachedUrls = new Set();
@@ -167,11 +150,12 @@ test("Offline Yatra packs build accurately, detect outdated counts, and persist/
     assert.equal(loadOfflinePacks().length, 1);
     assert.ok([...cachedUrls].some((u) => u.includes("circuit%3Ajyotirlingas")));
 
-    await saveOfflinePack(planPack);
+    const pack2 = buildCircuitOfflinePack("char-dham");
+    assert.ok(pack2);
+    await saveOfflinePack(pack2);
     const stats = getOfflineStorageStats(loadOfflinePacks());
-    assert.equal(stats.circuitCount, 1);
-    assert.equal(stats.planCount, 1);
-    assert.equal(stats.totalSites, 14);
+    assert.equal(stats.circuitCount, 2);
+    assert.equal(stats.totalSites, 16);
     assert.match(formatBytes(stats.totalBytes), /(KB|MB|B)/);
 
     await removeOfflinePack(pack.packId);

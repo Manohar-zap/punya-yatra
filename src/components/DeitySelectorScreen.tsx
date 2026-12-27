@@ -1,24 +1,60 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Sparkles, X } from "lucide-react";
+import {
+  ArrowRight,
+  Award,
+  CalendarDays,
+  DownloadCloud,
+  Search,
+  Sparkles,
+  Trophy,
+  X,
+} from "lucide-react";
 import { HOME_DEITY_THEMES, type DeityTheme, type ThemeId } from "@/lib/themes";
 import { BrandLogo } from "@/components/BrandLogo";
 
+export type HomeMenuSection =
+  | "discover"
+  | "calendar"
+  | "offline"
+  | "badges"
+  | "leaderboard";
+
 interface DeitySelectorScreenProps {
   currentTheme: ThemeId;
+  badgesCount?: number;
   onSelect: (id: ThemeId) => void;
+  onOpenMenu?: (section: HomeMenuSection) => void;
   onClose?: () => void;
 }
 
 export function DeitySelectorScreen({
   currentTheme,
+  badgesCount = 0,
   onSelect,
+  onOpenMenu,
   onClose,
 }: DeitySelectorScreenProps) {
   const [hovered, setHovered] = useState<ThemeId>(currentTheme);
   const preview =
     HOME_DEITY_THEMES.find((t) => t.id === hovered) ?? HOME_DEITY_THEMES[3];
+
+  const menuItems: Array<{
+    id: HomeMenuSection;
+    label: string;
+    icon: typeof Search;
+  }> = [
+    { id: "discover", label: "Discover", icon: Search },
+    { id: "calendar", label: "Festivals", icon: CalendarDays },
+    { id: "offline", label: "Offline", icon: DownloadCloud },
+    {
+      id: "badges",
+      label: badgesCount > 0 ? `My Badges (${badgesCount})` : "My Badges",
+      icon: Award,
+    },
+    { id: "leaderboard", label: "Leaderboard", icon: Trophy },
+  ];
 
   return (
     <div
@@ -37,16 +73,19 @@ export function DeitySelectorScreen({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close theme selector"
+            aria-label="Close home screen"
             className="fixed right-3.5 sm:right-5 top-[max(0.875rem,env(safe-area-inset-top))] z-30 rounded-full bg-black/55 border border-white/25 p-2.5 text-white/85 hover:text-white hover:bg-white/20 transition cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         )}
+
         {/* Sacred header */}
-        <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-10 px-2">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/30 backdrop-blur-md px-3.5 sm:px-4 py-1.5 text-[11px] sm:text-xs font-semibold mb-3.5 sm:mb-4 max-w-full"
-               style={{ color: preview.primary }}>
+        <div className="text-center max-w-2xl mx-auto mb-5 sm:mb-7 px-2">
+          <div
+            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/30 backdrop-blur-md px-3.5 sm:px-4 py-1.5 text-[11px] sm:text-xs font-semibold mb-3.5 sm:mb-4 max-w-full"
+            style={{ color: preview.primary }}
+          >
             <Sparkles className="w-3.5 h-3.5 shrink-0" />
             <span className="font-sanskrit truncate">{preview.mantra}</span>
           </div>
@@ -62,6 +101,26 @@ export function DeitySelectorScreen({
             Select your devotion to transform the entire experience — colors, mantras, pilgrimage lists & achievement badges.
           </p>
         </div>
+
+        {/* Global Home Menu Options (kept on Home Page only) */}
+        {onOpenMenu && (
+          <nav
+            aria-label="Home menu"
+            className="flex flex-wrap items-center justify-center gap-2 mb-6 sm:mb-8 max-w-3xl mx-auto"
+          >
+            {menuItems.map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => onOpenMenu(id)}
+                className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full bg-black/45 hover:bg-white/15 border border-white/20 hover:border-white/45 backdrop-blur-md px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white transition cursor-pointer shadow-lg"
+              >
+                <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" style={{ color: preview.primary }} />
+                {label}
+              </button>
+            ))}
+          </nav>
+        )}
 
         {/* Iconic Shiva / Vishnu / Devi + All Yatras Single-Column Solo Stack */}
         <div className="grid grid-cols-1 gap-4 sm:gap-6 max-w-3xl mx-auto w-full">
@@ -123,7 +182,7 @@ export function DeitySelectorScreen({
         </div>
 
         <p className="text-center text-xs mt-8 opacity-75" style={{ color: "var(--text-muted)" }}>
-          You can switch your deity theme anytime from the top bar.
+          You can return to Home anytime from the top bar.
         </p>
       </div>
     </div>

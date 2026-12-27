@@ -4,15 +4,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useUser } from "@clerk/nextjs";
 import {
+  ArrowLeft,
   Award,
-  CalendarDays,
   CheckCircle2,
   ChevronRight,
   Cloud,
   CloudOff,
   Compass,
   Crown,
-  DownloadCloud,
   ExternalLink,
   Flame,
   Loader2,
@@ -20,8 +19,6 @@ import {
   Navigation,
   Palette,
   RefreshCw,
-  Route,
-  Search,
   Share2,
   Sparkles,
   Trophy,
@@ -51,7 +48,6 @@ import { DeitySelectorScreen } from "@/components/DeitySelectorScreen";
 import { GpsVerifyModal } from "@/components/GpsVerifyModal";
 import { BrandLogo } from "@/components/BrandLogo";
 import { DiscoveryView } from "@/components/DiscoveryView";
-import { YatraPlannerView } from "@/components/YatraPlannerView";
 import { ProgressDashboard } from "@/components/ProgressDashboard";
 import { FestivalCalendarView } from "@/components/FestivalCalendarView";
 import { OfflineYatraView } from "@/components/OfflineYatraView";
@@ -69,7 +65,6 @@ type ActiveTab =
   | "lists"
   | "discover"
   | "near"
-  | "planner"
   | "calendar"
   | "offline"
   | "badges"
@@ -184,16 +179,6 @@ export function PunyaYatraApp() {
     }
     // Register lightweight read-only offline Service Worker (non-fatal if unsupported)
     registerServiceWorker();
-
-    // Deep link to shared Yatra Planner itinerary if ?plan= is present
-    try {
-      if (new URLSearchParams(window.location.search).get("plan")) {
-        setShowPathSelector(false);
-        setActiveTab("planner");
-      }
-    } catch {
-      // ignore URL parsing issues
-    }
     setHydrated(true);
 
     if (!isSignedIn || !userKey) {
@@ -345,8 +330,11 @@ export function PunyaYatraApp() {
       setSelectedGroupId(null);
     } else if (showPathSelector && state.selectedTheme) {
       setShowPathSelector(false);
+    } else if (activeTab === "near") {
+      setActiveTab("lists");
     } else if (activeTab !== "lists") {
       setActiveTab("lists");
+      setShowPathSelector(true);
     }
   }, [
     verifySite,
@@ -1084,11 +1072,19 @@ export function PunyaYatraApp() {
         Skip to main content
       </a>
 
-      {/* Full-screen Sacred Path & Theme Selector at Start */}
+      {/* Full-screen Home Page: Menu Options & Sacred Path Selector */}
       {hydrated && showPathSelector && (
         <DeitySelectorScreen
           currentTheme={deityFilter}
-          onSelect={(id) => handleSelectDeityTheme(id, true)}
+          badgesCount={unlockedBadgesCount}
+          onSelect={(id) => {
+            setActiveTab("lists");
+            handleSelectDeityTheme(id, true);
+          }}
+          onOpenMenu={(section) => {
+            setActiveTab(section);
+            setShowPathSelector(false);
+          }}
           onClose={
             state.selectedTheme ? () => setShowPathSelector(false) : undefined
           }
@@ -1104,7 +1100,12 @@ export function PunyaYatraApp() {
         }}
       >
         <div className="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
-          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+          <button
+            type="button"
+            onClick={() => setShowPathSelector(true)}
+            aria-label="Go to Home menu and paths"
+            className="flex items-center gap-2 sm:gap-2.5 min-w-0 text-left cursor-pointer hover:opacity-90 transition"
+          >
             <BrandLogo className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 animate-soft-glow" />
             <div className="min-w-0">
               <p className="font-display text-base sm:text-xl text-gold-gradient leading-none truncate">
@@ -1114,7 +1115,7 @@ export function PunyaYatraApp() {
                 पुण्य यात्रा <span className="hidden sm:inline">· {activeTheme.label}</span>
               </p>
             </div>
-          </div>
+          </button>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {isSignedIn && syncStatus !== "idle" && (
@@ -1324,42 +1325,58 @@ export function PunyaYatraApp() {
           )}
         </section>
 
-        {/* Location Finder */}
-        <section className="max-w-3xl mx-auto mb-6">
-          <LocationFinder
-            location={state.lastLocation ?? null}
-            onSelectLocation={handleSelectLocation}
-          />
-        </section>
+        {/* Location Finder & Path-Only Tabs (lists / near) */}
+        {(activeTab === "lists" || activeTab === "near") ? (
+          <>
+            <section className="max-w-3xl mx-auto mb-6">
+              <LocationFinder
+                location={state.lastLocation ?? null}
+                onSelectLocation={handleSelectLocation}
+              />
+            </section>
 
-        {/* Navigation Tabs (single-row scrollable pill rail on mobile) */}
-        <div className="flex flex-nowrap overflow-x-auto justify-start sm:justify-center sm:flex-wrap gap-2 mb-6 -mx-3.5 px-3.5 sm:mx-0 sm:px-0 pb-1 snap-x">
-          {(
-            [
-              { id: "lists", label: `All Lists (${prioritizedGroups.length})`, icon: Flame },
-              { id: "discover", label: "Discover", icon: Search },
-              { id: "near", label: "Near Me", icon: Compass },
-              { id: "planner", label: "Plan Yatra", icon: Route },
-              { id: "calendar", label: "Festivals", icon: CalendarDays },
-              { id: "offline", label: "Offline", icon: DownloadCloud },
-              { id: "badges", label: `My Badges (${unlockedBadgesCount})`, icon: Award },
-              { id: "leaderboard", label: "Leaderboard", icon: Trophy },
-            ] as const
-          ).map(({ id, label, icon: Icon }) => (
+            <div className="flex flex-wrap items-center justify-center gap-2 mb-6">
+              <button
+                type="button"
+                onClick={() => setActiveTab("lists")}
+                className={`inline-flex items-center gap-1.5 sm:gap-2 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold border transition cursor-pointer ${
+                  activeTab === "lists"
+                    ? "theme-btn border-transparent shadow-lg"
+                    : "bg-black/35 border-white/15 text-white hover:bg-white/10"
+                }`}
+              >
+                <Flame className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                {`All Lists (${prioritizedGroups.length})`}
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("near")}
+                className={`inline-flex items-center gap-1.5 sm:gap-2 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold border transition cursor-pointer ${
+                  activeTab === "near"
+                    ? "theme-btn border-transparent shadow-lg"
+                    : "bg-black/35 border-white/15 text-white hover:bg-white/10"
+                }`}
+              >
+                <Compass className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                Near Me
+              </button>
+            </div>
+          </>
+        ) : (
+          <div className="flex justify-center mb-6">
             <button
-              key={id}
-              onClick={() => setActiveTab(id)}
-              className={`shrink-0 whitespace-nowrap snap-start inline-flex items-center gap-1.5 sm:gap-2 rounded-full px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold border transition cursor-pointer ${
-                activeTab === id
-                  ? "theme-btn border-transparent shadow-lg"
-                  : "bg-black/35 border-white/15 text-white hover:bg-white/10"
-              }`}
+              type="button"
+              onClick={() => {
+                setActiveTab("lists");
+                setShowPathSelector(true);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-full bg-black/45 hover:bg-white/15 border border-white/20 px-4 py-2 text-xs sm:text-sm font-semibold text-white transition cursor-pointer"
             >
-              <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-              {label}
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Back to Home
             </button>
-          ))}
-        </div>
+          </div>
+        )}
 
         {/* Tab: Unified All Lists (sorted by highest priority from top) */}
         {activeTab === "lists" && (
@@ -1382,17 +1399,6 @@ export function PunyaYatraApp() {
           <section className="max-w-5xl mx-auto">
             <LotusDivider label="Discover Sacred Places Across Bharat & Beyond" />
             <DiscoveryView onOpenGroup={(id) => setSelectedGroupId(id)} />
-          </section>
-        )}
-
-        {/* Tab: Flagship Yatra Planner */}
-        {activeTab === "planner" && (
-          <section className="max-w-5xl mx-auto">
-            <LotusDivider label="Yatra Planner · Multi-Circuit Itinerary" />
-            <YatraPlannerView
-              userLocation={state.lastLocation ?? null}
-              onNotify={showToast}
-            />
           </section>
         )}
 

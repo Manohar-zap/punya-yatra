@@ -20,7 +20,6 @@ import {
 import { DEITY_FILTERS, MAJOR_GROUPS, PILGRIMAGE_GROUPS } from "@/data/pilgrimages";
 import {
   buildCircuitOfflinePack,
-  buildPlanOfflinePack,
   clearAllOfflinePacks,
   downloadPackAsJson,
   formatBytes,
@@ -31,7 +30,6 @@ import {
   saveOfflinePack,
   type OfflinePack,
 } from "@/lib/offlineYatra";
-import { loadSavedPlans, type SavedYatraPlan } from "@/lib/yatraPlanner";
 import type { DeityCategory } from "@/types/pilgrimage";
 
 interface OfflineYatraViewProps {
@@ -44,7 +42,6 @@ export function OfflineYatraView({
   onNotify,
 }: OfflineYatraViewProps) {
   const [packs, setPacks] = useState<OfflinePack[]>([]);
-  const [savedPlans, setSavedPlans] = useState<SavedYatraPlan[]>([]);
   const [isOnline, setIsOnline] = useState(true);
   const [swReady, setSwReady] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -55,7 +52,6 @@ export function OfflineYatraView({
 
   const refreshLocalState = useCallback(() => {
     setPacks(loadOfflinePacks());
-    setSavedPlans(loadSavedPlans());
   }, []);
 
   useEffect(() => {
@@ -111,26 +107,6 @@ export function OfflineYatraView({
     }
   };
 
-  const handleSavePlan = async (plan: SavedYatraPlan) => {
-    setBusyId(`plan:${plan.id}`);
-    try {
-      const pack = buildPlanOfflinePack(plan);
-      if (!pack) {
-        onNotify?.("This itinerary has no valid sites to save offline.");
-        return;
-      }
-      const { ok, packs: next } = await saveOfflinePack(pack);
-      setPacks(next);
-      onNotify?.(
-        ok
-          ? `Saved itinerary "${pack.title}" offline.`
-          : "Storage quota full — remove an old pack and retry."
-      );
-    } finally {
-      setBusyId(null);
-    }
-  };
-
   const handleSaveMajorSeven = async () => {
     setBatchBusy(true);
     try {
@@ -153,20 +129,9 @@ export function OfflineYatraView({
   };
 
   const handleUpdatePack = async (pack: OfflinePack) => {
-    if (pack.kind === "circuit") {
-      await handleSaveCircuit(pack.refId);
-      const refreshed = loadOfflinePacks().find((p) => p.packId === pack.packId);
-      if (readingPack?.packId === pack.packId && refreshed) setReadingPack(refreshed);
-    } else {
-      const plan = savedPlans.find((pl) => pl.id === pack.refId);
-      if (plan) {
-        await handleSavePlan(plan);
-        const refreshed = loadOfflinePacks().find((p) => p.packId === pack.packId);
-        if (readingPack?.packId === pack.packId && refreshed) setReadingPack(refreshed);
-      } else {
-        onNotify?.("Original itinerary was removed from Yatra Planner.");
-      }
-    }
+    await handleSaveCircuit(pack.refId);
+    const refreshed = loadOfflinePacks().find((p) => p.packId === pack.packId);
+    if (readingPack?.packId === pack.packId && refreshed) setReadingPack(refreshed);
   };
 
   const handleRemovePack = async (packId: string) => {
@@ -352,7 +317,7 @@ export function OfflineYatraView({
               {isOnline ? "Online · Offline Packs Ready" : "You Are Offline"}
             </h2>
             <p className="text-xs mt-0.5 leading-relaxed" style={{ color: "var(--text-muted)" }}>
-              Download selected circuits, heritage details, festival windows, and itineraries to your device.
+              Download selected circuits, heritage details, and festival windows to your device.
               Map URLs are cached for quick opening once connectivity returns. No auth tokens or private notes are cached.
               {swReady ? " Service Worker active." : ""}
             </p>
@@ -374,19 +339,13 @@ export function OfflineYatraView({
       </div>
 
       {/* Storage Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+      <div className="grid grid-cols-3 gap-2.5">
         <div className="temple-card rounded-2xl p-3 text-center">
           <p className="font-display text-xl" style={{ color: "var(--accent-2)" }}>
             {stats.circuitCount}
           </p>
           <p className="text-[10px] uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
             Saved Circuits
-          </p>
-        </div>
-        <div className="temple-card rounded-2xl p-3 text-center">
-          <p className="font-display text-xl text-white">{stats.planCount}</p>
-          <p className="text-[10px] uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
-            Saved Itineraries
           </p>
         </div>
         <div className="temple-card rounded-2xl p-3 text-center">
@@ -427,7 +386,7 @@ export function OfflineYatraView({
             <DownloadCloud className="w-9 h-9 mx-auto mb-2 opacity-70" style={{ color: "var(--accent-2)" }} />
             <p className="text-sm font-semibold text-white">No offline packs saved yet</p>
             <p className="text-xs mt-1" style={{ color: "var(--text-muted)" }}>
-              Select any circuit or saved Yatra Planner itinerary below to keep temple details handy on low-signal routes.
+              Select any circuit below to keep temple details handy on low-signal routes.
             </p>
           </div>
         ) : (
@@ -452,7 +411,7 @@ export function OfflineYatraView({
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
                         <span className="rounded-full bg-emerald-500/20 border border-emerald-400/40 px-2 py-0.5 text-[10px] font-bold text-emerald-200">
-                          {pack.kind === "circuit" ? "Circuit" : "Itinerary"}
+                          Circuit
                         </span>
                         {outdated ? (
                           <span className="rounded-full bg-amber-500/20 border border-amber-400/40 px-2 py-0.5 text-[10px] font-bold text-amber-200">
@@ -523,55 +482,6 @@ export function OfflineYatraView({
           </div>
         )}
       </section>
-
-      {/* Saved Yatra Planner Itineraries */}
-      {savedPlans.length > 0 && (
-        <section className="space-y-3">
-          <h3 className="font-display text-lg text-white">
-            Your Saved Itineraries ({savedPlans.length})
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {savedPlans.map((plan) => {
-              const pid = `plan:${plan.id}`;
-              const isSaved = savedPackIds.has(pid);
-              const busy = busyId === pid;
-              return (
-                <div
-                  key={plan.id}
-                  className="temple-card rounded-2xl p-3.5 flex items-center justify-between gap-3"
-                >
-                  <div className="min-w-0">
-                    <p className="font-semibold text-sm text-white truncate">{plan.name}</p>
-                    <p className="text-[11px] truncate" style={{ color: "var(--text-muted)" }}>
-                      {plan.startLabel} · {plan.siteIds.length} stops · {plan.days} day
-                      {plan.days === 1 ? "" : "s"}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => handleSavePlan(plan)}
-                    className={`shrink-0 inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer disabled:opacity-50 ${
-                      isSaved
-                        ? "bg-emerald-500/20 border border-emerald-400/40 text-emerald-200"
-                        : "theme-btn"
-                    }`}
-                  >
-                    {busy ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : isSaved ? (
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                    ) : (
-                      <DownloadCloud className="w-3.5 h-3.5" />
-                    )}
-                    {isSaved ? "Update" : "Save Offline"}
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
 
       {/* Available Circuits to Download */}
       <section className="space-y-3">

@@ -3,7 +3,6 @@ import { CIRCUIT_HERITAGE, type CircuitHeritageInfo } from "@/data/heritage";
 import { PILGRIMAGE_GROUPS } from "@/data/pilgrimages";
 import { SHARED_MAPS_LIST_URLS } from "@/data/sharedMapsLists";
 import { ALL_CATALOG_SITES, getEntityTypeLabel } from "@/lib/catalog";
-import { computePlanSummary, type SavedYatraPlan } from "@/lib/yatraPlanner";
 
 export const OFFLINE_PACK_VERSION = "1.0.0";
 export const OFFLINE_STORAGE_KEY = "punya-yatra:offline-packs:v1";
@@ -27,8 +26,8 @@ export interface OfflineSiteEntry {
 }
 
 export interface OfflinePack {
-  packId: string; // e.g. "circuit:jyotirlingas" or "plan:<id>"
-  kind: "circuit" | "plan";
+  packId: string; // e.g. "circuit:jyotirlingas"
+  kind: "circuit";
   refId: string;
   version: string;
   title: string;
@@ -119,56 +118,6 @@ export function buildCircuitOfflinePack(groupId: string): OfflinePack | null {
   return pack;
 }
 
-export function buildPlanOfflinePack(plan: SavedYatraPlan): OfflinePack | null {
-  const resolved = plan.siteIds
-    .map((id) => catalogById.get(id))
-    .filter((s): s is NonNullable<typeof s> => Boolean(s));
-  if (resolved.length === 0) return null;
-
-  const summary = computePlanSummary(
-    resolved,
-    plan.startLat,
-    plan.startLng,
-    plan.days
-  );
-
-  const sites: OfflineSiteEntry[] = summary.stops.map((stop) => ({
-    id: stop.site.id,
-    name: stop.site.name,
-    location: stop.site.location,
-    state: stop.site.state,
-    country: stop.site.country,
-    deity: stop.site.deity,
-    entityLabel: getEntityTypeLabel(stop.site.resolvedEntityType),
-    lat: stop.site.lat,
-    lng: stop.site.lng,
-    notes: stop.site.notes,
-    mapsUrl: stop.site.mapsUrl,
-    editorialStatus: stop.site.resolvedEditorialStatus,
-    coordinateConfidence: stop.site.resolvedCoordinateConfidence,
-    legStraightLineKm: Number(stop.legStraightLineKm.toFixed(1)),
-  }));
-
-  const pack: OfflinePack = {
-    packId: `plan:${plan.id}`,
-    kind: "plan",
-    refId: plan.id,
-    version: OFFLINE_PACK_VERSION,
-    title: plan.name,
-    subtitle: `Start: ${plan.startLabel} · ${plan.days} day${plan.days === 1 ? "" : "s"} · ${sites.length} stops`,
-    image: resolved[0]?.groupImage,
-    downloadedAt: new Date().toISOString(),
-    siteCount: sites.length,
-    estimatedBytes: 0,
-    sharedMapsListUrl: null,
-    heritage: null,
-    relatedFestivals: [],
-    sites,
-  };
-  pack.estimatedBytes = estimateUtf8Bytes(pack);
-  return pack;
-}
-
 export function isPackOutdated(pack: OfflinePack): boolean {
   if (pack.version !== OFFLINE_PACK_VERSION) return true;
   if (pack.kind === "circuit") {
@@ -192,6 +141,7 @@ export function loadOfflinePacks(): OfflinePack[] {
           p &&
             typeof p === "object" &&
             typeof p.packId === "string" &&
+            p.kind === "circuit" &&
             Array.isArray(p.sites)
         )
     );
@@ -286,21 +236,18 @@ export async function clearAllOfflinePacks(): Promise<void> {
 
 export function getOfflineStorageStats(packs: OfflinePack[]): {
   circuitCount: number;
-  planCount: number;
   totalSites: number;
   totalBytes: number;
 } {
   let circuitCount = 0;
-  let planCount = 0;
   let totalSites = 0;
   let totalBytes = 0;
   for (const p of packs) {
-    if (p.kind === "circuit") circuitCount += 1;
-    else planCount += 1;
+    circuitCount += 1;
     totalSites += p.siteCount;
     totalBytes += p.estimatedBytes;
   }
-  return { circuitCount, planCount, totalSites, totalBytes };
+  return { circuitCount, totalSites, totalBytes };
 }
 
 export function downloadPackAsJson(pack: OfflinePack): void {
