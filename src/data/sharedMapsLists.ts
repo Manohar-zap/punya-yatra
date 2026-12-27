@@ -1,0 +1,45 @@
+/**
+ * Verified view-only Google Maps Shared List URLs (maps.app.goo.gl).
+ * Opening any link lets a pilgrim tap "Save" once in Google Maps to save
+ * every temple in the circuit at once.
+ */
+export const SHARED_MAPS_LIST_URLS: Record<string, string> = {
+  jyotirlingas: "https://maps.app.goo.gl/EHuvYNCHvgQt1UKA9",
+  "shakti-peethas": "https://maps.app.goo.gl/a8oRAqv5P5weeuVk8",
+  "char-dham": "https://maps.app.goo.gl/scRAcKCuiqEhFypBA",
+  "chota-char-dham": "https://maps.app.goo.gl/4sNjSn5VzxzfTpkx7",
+  "sapta-puri": "https://maps.app.goo.gl/K6rrCTcGAFGjHK3y9",
+  "kumbh-mela": "https://maps.app.goo.gl/FqmbsC6o9rrMb2PM7",
+  "pancha-sarovar": "https://maps.app.goo.gl/oDkqHmtA9nfPvqVX7",
+  "arupadai-veedu": "https://maps.app.goo.gl/eHT98YTvdfUiXyCcA",
+  "ashta-vinayaka": "https://maps.app.goo.gl/ExCJt5Yv2thBcQ4G8",
+  "chausath-yogini": "https://maps.app.goo.gl/7GUc1iAuqqjoqsuS7",
+  nalambalam: "https://maps.app.goo.gl/KMdLgGWoyi8Uh8eYA",
+  "nava-tirupati": "https://maps.app.goo.gl/Sbwwo2ULDAqxgbeS6",
+  "navabrahma-temples": "https://maps.app.goo.gl/xyfgYCQ626LKqkCW8",
+  "navagraha-tn": "https://maps.app.goo.gl/zqWqFkd1xbR7GyFJ7",
+  "pancha-bhoota": "https://maps.app.goo.gl/6XQRyn7VhPFf7Srv6",
+  "pancha-dwarka": "https://maps.app.goo.gl/wgyQR4xSrK88M2ga8",
+  "pancha-ishwaram": "https://maps.app.goo.gl/RrgJRssDauKgMbrH9",
+  "pancha-kailash": "https://maps.app.goo.gl/bYP4TvH8qccsoxsR8",
+  "pancha-kedar": "https://maps.app.goo.gl/q58LPDmsZEddu7Tk8",
+  "pancha-narasimha": "https://maps.app.goo.gl/v646QGvrLw2ZkpaE7",
+  "pancha-prayag": "https://maps.app.goo.gl/wsyq5EPhtEgmhQq16",
+  "pancha-ranga": "https://maps.app.goo.gl/KJTa4ncbLYr1JgiH7",
+  "pancha-sabhai": "https://maps.app.goo.gl/mjdpt2HmXSwPijLr8",
+  "pancharama-kshetras": "https://maps.app.goo.gl/hYfTbYTm9UTnqyCKA",
+  "sapta-badri": "https://maps.app.goo.gl/jkXVHWoeVnkXihfa9",
+  "sapta-vidanga": "https://maps.app.goo.gl/PkoPiuyqtFb4yRz1A",
+  "swayam-vyakta-vishnu": "https://maps.app.goo.gl/U3k8ueaYgLuewskP8",
+  // Newly added major deity yatras & Brahma Yatras (10/10, 78/78 sites)
+  "brahma-yatras": "https://maps.app.goo.gl/Z3xX7gwamE9BU7KAA",
+  "ramayana-circuit": "https://maps.app.goo.gl/pwzKYBhGuGdxD7u77",
+  "krishna-circuit": "https://maps.app.goo.gl/2qyiGt1rQExKPxoJ9",
+  "hanuman-shrines": "https://maps.app.goo.gl/K4SMKEPHZdrZb8s18",
+  "nava-narasimha": "https://maps.app.goo.gl/R7YbiWtLFhXsHVn8A",
+  "pancha-ayyappa": "https://maps.app.goo.gl/XEtkCB3qDd75LmoD7",
+  "datta-peethas": "https://maps.app.goo.gl/kJbdpWi3S4uDxjwg9",
+  "ashta-bhairava": "https://maps.app.goo.gl/Ry7hiyiLVnNxLui39",
+  "sapta-sindhu": "https://maps.app.goo.gl/UKByw8RnkWUyn9wr8",
+  "pancha-kshetras-odisha": "https://maps.app.goo.gl/F6CMJX4a8qsBUKBQA",
+};
