@@ -7,4 +7,5 @@ out
 .env*.local
 .env*
 *.log
+*.tsbuildinfo
 next-env.d.ts
